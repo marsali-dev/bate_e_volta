@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#25243B">
+    <title>
+      Buscar soluções | Bate e Volta
+    </title>
+    <meta name="description" content="Encontre desafios de empresas que precisam de apoio.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer>
+    </script>
+  </head>
+  <body data-page="market">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Bate e Volta, início">
+        <svg class="brand-symbol" viewBox="0 0 40 40"
+        aria-hidden="true">
+          <rect class="brand-tile" x="2" y="2" width="36" height="36" rx="10" />
+          <path class="brand-line" d="M8 13h19M21 7l6 6-6 6M32 27H13M19 21l-6 6 6 6" />
+        </svg>
+        <span class="brand-wordmark">
+          Bate
+          <em>
+            e
+          </em>
+          Volta
+        </span>
+      </a>
+      <button class="mobile-nav-toggle" aria-label="Abrir navegação" aria-expanded="false">
+        ☰
+      </button>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <details class="nav-menu">
+          <summary>
+            Para você
+            <span aria-hidden="true">
+              ⌄
+            </span>
+          </summary>
+          <div class="nav-menu-panel">
+            <a href="reclamacoes.html">
+              Fazer reclamação
+            </a>
+            <a
+            href="minhas-publicacoes.html">
+              Minhas publicações
+            </a>
+          </div>
+        </details>
+        <details class="nav-menu">
+          <summary>
+            Para sua empresa
+            <span aria-hidden="true">
+              ⌄
+            </span>
+          </summary>
+          <div class="nav-menu-panel">
+            <a href="buscar-solucoes.html">
+              Buscar problemas para resolver
+            </a>
+            <a
+            href="para-empresas.html">
+              Como oferecer soluções
+            </a>
+          </div>
+        </details>
+        <button class="mobile-login" type="button" data-login="login">
+          Entrar
+        </button>
+      </nav>
+      <form class="header-company-search" data-company-search action="buscar-solucoes.html" method="get" role="search">
+        <label class="sr-only" for="headerCompanyQuery">
+          Buscar desafios de outras empresas
+        </label>
+        <input
+        id="headerCompanyQuery" type="search" name="termo" placeholder="Desafios de empresas">
+        <button type="submit"
+        aria-label="Buscar desafios de outras empresas">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 5 5" />
+          </svg>
+        </button>
+      </form>
+      <div class="header-actions">
+        <button class="btn btn-quiet" type="button" data-login="login">
+          Entrar
+        </button>
+        <button
+        class="btn btn-primary" type="button" data-login="signup">
+          Criar conta
+        </button>
+      </div>
+    </header>
+    <main class="page-container">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">
+            OPORTUNIDADES PARA RESOLVER PROBLEMAS
+          </span>
+          <h1>
+            Encontre desafios que combinam com sua empresa
+          </h1>
+          <p>
+            Pesquise por problema ou empresa e refine os resultados por nome, categoria e região.
+          </p>
+        </div>
+      </div>
+      <form id="marketSearchForm" class="market-search">
+        <label class="sr-only" for="marketQuery">
+          Busque por problema,
+        empresa ou categoria
+        </label>
+        <svg class="search-symbol" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="13.5" cy="13.5" r="8.5" />
+          <path d="m20 20 8 8" />
+        </svg>
+        <input id="marketQuery" name="query" placeholder="Problema, empresa ou categoria">
+        <button
+        class="btn btn-primary" type="submit">
+          Pesquisar
+        </button>
+      </form>
+      <div class="market-controls">
+        <div class="category-tabs" role="tablist" aria-label="Categorias de problemas">
+          <button type="button"
+          class="category-tab active" data-category="all">
+            Todas
+          </button>
+          <button type="button" class="category-tab"
+          data-category="Estoque">
+            Estoque
+          </button>
+          <button type="button" class="category-tab"
+          data-category="Logística">
+            Logística
+          </button>
+          <button type="button" class="category-tab"
+          data-category="Programação">
+            Programação
+          </button>
+          <button type="button" class="category-tab"
+          data-category="Esportes">
+            Esportes
+          </button>
+          <button type="button" class="category-tab"
+          data-category="Administração">
+            Administração
+          </button>
+          <button type="button" class="category-tab"
+          data-category="Fornecedores">
+            Fornecedores
+          </button>
+          <button type="button" class="category-tab"
+          data-category="Financeiro">
+            Financeiro
+          </button>
+        </div>
+        <div class="market-filter-fields">
+          <label class="company-filter" for="companyFilter">
+            Empresa
+            <input
+            id="companyFilter" placeholder="Nome da empresa">
+          </label>
+          <label class="region-filter"
+          for="regionFilter">
+            Região
+            <input id="regionFilter" placeholder="Cidade ou estado">
+          </label>
+        </div>
+      </div>
+      <div class="results-heading">
+        <h2>
+          Problemas em aberto
+        </h2>
+        <span>
+          <b data-result-count>
+            0
+          </b>
+          encontrados
+        </span>
+      </div>
+      <div class="case-list" data-market-cases>
+      </div>
+      <div class="empty-state" data-market-empty hidden>
+        <h2>
+          Nenhum problema parecido encontrado
+        </h2>
+        <p>
+          Experimente outro nome ou categoria. Se sua empresa precisa de ajuda, publique o desafio e deixe outras
+        empresas oferecerem soluções.
+        </p>
+        <a class="btn btn-primary" data-publish-from-search
+        href="reclamacoes.html">
+          Publicar meu problema
+        </a>
+      </div>
+      <dialog class="offer-dialog" aria-labelledby="offerDialogTitle">
+        <form id="offerForm" class="modal-form">
+          <button class="dialog-close" type="button" data-close
+          aria-label="Fechar">
+            ×
+          </button>
+          <span class="eyebrow">
+            OFERTA DE SERVIÇO
+          </span>
+          <h2 id="offerDialogTitle">
+            Apresente o serviço da sua empresa
+          </h2>
+          <p id="offerContext" class="form-intro">
+          </p>
+          <input id="offerCaseId" type="hidden">
+          <label for="supplier">
+            Nome da empresa *
+          </label>
+          <input id="supplier" name="supplier" required maxlength="90"
+          placeholder="Nome da sua empresa">
+          <label for="supplierCnpj">
+            CNPJ *
+          </label>
+          <input id="supplierCnpj" name="cnpj" data-cnpj required
+          inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18">
+          <label for="supplierService">
+            Serviço oferecido *
+          </label>
+          <select id="supplierService" name="service" required>
+            <option value="">
+              Selecione
+            </option>
+            <option>
+              Estoque
+            </option>
+            <option>
+              Logística
+            </option>
+            <option>
+              Programação
+            </option>
+            <option>
+              Esportes
+            </option>
+            <option>
+              Administração
+            </option>
+            <option>
+              Tecnologia
+            </option>
+            <option>
+              Fornecedores
+            </option>
+            <option>
+              Financeiro
+            </option>
+            <option>
+              Atendimento
+            </option>
+            <option>
+              Operações
+            </option>
+            <option>
+              Outro
+            </option>
+          </select>
+          <label for="supplierRegion">
+            Região atendida
+          </label>
+          <input id="supplierRegion" name="region"
+          placeholder="Cidade ou estado">
+          <label for="supplierContact">
+            Contato da empresa *
+          </label>
+          <input id="supplierContact" name="contact" type="email"
+          required placeholder="contato@suaempresa.com">
+          <label for="supplierProposal">
+            Como seu serviço resolve este problema? *
+          </label>
+          <textarea id="supplierProposal" name="proposal"
+          required minlength="15" maxlength="600" rows="4"
+          placeholder="Explique o serviço oferecido e os próximos passos.">
+          </textarea>
+          <div class="supplier-logo-field">
+            <input id="supplierLogo" name="logo"
+            class="file-input supplier-logo-input" type="file"
+            accept="image/png,image/jpeg,image/webp">
+            <label class="supplier-logo-upload" for="supplierLogo">
+              <span class="supplier-logo-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" />
+                </svg>
+              </span>
+              <span class="supplier-logo-copy">
+                <strong>
+                  Logo da sua empresa
+                  <span class="optional">(opcional)</span>
+                </strong>
+                <small>Identifique sua marca ao apresentar o serviço · PNG, JPG ou WEBP</small>
+              </span>
+              <span class="supplier-logo-action">Escolher logo</span>
+            </label>
+            <div id="supplierLogoPreview" class="logo-preview" hidden>
+            </div>
+          </div>
+          <p class="form-intro">
+            O CNPJ identifica a empresa proponente. Neste protótipo, os dados ficam salvos neste navegador.
+          </p>
+          <button class="btn btn-primary" type="submit">
+            Enviar oferta de serviço
+          </button>
+        </form>
+      </dialog>
+    </main>
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="index.html">
+        <svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true">
+          <rect class="brand-tile" x="2" y="2" width="36" height="36" rx="10" />
+          <path class="brand-line" d="M8 13h19M21 7l6 6-6 6M32 27H13M19 21l-6 6 6 6" />
+        </svg>
+        <span class="brand-wordmark">
+          Bate
+          <em>
+            e
+          </em>
+          Volta
+        </span>
+      </a>
+      <div class="footer-links">
+        <a href="reclamacoes.html">
+          Registrar problema
+        </a>
+        <a href="buscar-solucoes.html">
+          Oferecer serviço
+        </a>
+        <a href="rankings.html">
+          Rankings
+        </a>
+      </div>
+      <small>
+        Transparência e solução entre empresas ·
+        <span data-year>
+        </span>
+      </small>
+    </footer>
+    <div class="toast" role="status" aria-live="polite">
+    </div>
+    <dialog class="login-dialog" aria-labelledby="accessDialogTitle">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Fechar">
+          ×
+        </button>
+        <span class="eyebrow">
+          ÁREA DE
+        EMPRESAS
+        </span>
+        <h2 id="accessDialogTitle">
+          Entrar no Bate e Volta
+        </h2>
+        <p>
+          O acesso e a criação de contas ainda não estão conectados neste protótipo. Você pode testar as publicações e
+        propostas neste navegador.
+        </p>
+        <button class="btn btn-primary">
+          Entendi
+        </button>
+      </form>
+    </dialog>
+  </body>
+</html>

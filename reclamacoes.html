@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#25243B">
+    <title>
+      Registrar problema | Bate e Volta
+    </title>
+    <meta name="description" content="Registre o desafio da sua empresa em etapas simples.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer>
+    </script>
+  </head>
+  <body data-page="complaints">
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Bate e Volta, início">
+        <svg class="brand-symbol" viewBox="0 0 40 40"
+        aria-hidden="true">
+          <rect class="brand-tile" x="2" y="2" width="36" height="36" rx="10" />
+          <path class="brand-line" d="M8 13h19M21 7l6 6-6 6M32 27H13M19 21l-6 6 6 6" />
+        </svg>
+        <span class="brand-wordmark">
+          Bate
+          <em>
+            e
+          </em>
+          Volta
+        </span>
+      </a>
+      <button class="mobile-nav-toggle" aria-label="Abrir navegação" aria-expanded="false">
+        ☰
+      </button>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <details class="nav-menu">
+          <summary>
+            Para você
+            <span aria-hidden="true">
+              ⌄
+            </span>
+          </summary>
+          <div class="nav-menu-panel">
+            <a href="reclamacoes.html">
+              Fazer reclamação
+            </a>
+            <a
+            href="minhas-publicacoes.html">
+              Minhas publicações
+            </a>
+          </div>
+        </details>
+        <details class="nav-menu">
+          <summary>
+            Para sua empresa
+            <span aria-hidden="true">
+              ⌄
+            </span>
+          </summary>
+          <div class="nav-menu-panel">
+            <a href="buscar-solucoes.html">
+              Buscar problemas para resolver
+            </a>
+            <a
+            href="para-empresas.html">
+              Como oferecer soluções
+            </a>
+          </div>
+        </details>
+        <button class="mobile-login" type="button" data-login="login">
+          Entrar
+        </button>
+      </nav>
+      <form class="header-company-search" data-company-search action="buscar-solucoes.html" method="get" role="search">
+        <label class="sr-only" for="headerCompanyQuery">
+          Buscar desafios de outras empresas
+        </label>
+        <input
+        id="headerCompanyQuery" type="search" name="termo" placeholder="Desafios de empresas">
+        <button type="submit"
+        aria-label="Buscar desafios de outras empresas">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 5 5" />
+          </svg>
+        </button>
+      </form>
+      <div class="header-actions">
+        <button class="btn btn-quiet" type="button" data-login="login">
+          Entrar
+        </button>
+        <button
+        class="btn btn-primary" type="button" data-login="signup">
+          Criar conta
+        </button>
+      </div>
+    </header>
+    <main class="page-container">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">
+            REGISTRO DE PROBLEMA
+          </span>
+          <h1>
+            Conte o que sua empresa precisa resolver
+          </h1>
+          <p>
+            Primeiro explique o desafio. Depois, informe qual empresa está publicando.
+          </p>
+        </div>
+      </div>
+      <div class="stepper">
+        <span class="step-dot current" data-step-dot="1">
+          1
+        </span>
+        <span>
+          Problema
+        </span>
+        <i>
+        </i>
+        <span
+        class="step-dot" data-step-dot="2">
+          2
+        </span>
+        <span>
+          Sua empresa
+        </span>
+      </div>
+      <form id="complaintForm" class="content-card wizard">
+        <section class="wizard-step" data-step="1">
+          <h2>
+            O que aconteceu?
+          </h2>
+          <p class="form-intro">
+            Uma descrição clara ajuda outras empresas a entenderem como contribuir.
+          </p>
+          <section class="sector-catalog" aria-labelledby="sectorCatalogTitle">
+            <div class="sector-catalog-heading">
+              <h3 id="sectorCatalogTitle">
+                Qual é o setor da sua empresa?
+              </h3>
+              <p>
+                Escolha uma área para ver problemas comuns. Ao selecionar um tema, a categoria do formulário será
+              preenchida.
+              </p>
+            </div>
+            <div class="sector-grid">
+              <details class="sector-card">
+                <summary>
+                  <span class="sector-icon" aria-hidden="true">
+                    ↗
+                  </span>
+                  <span class="sector-copy">
+                    <strong>
+                      Logística
+                    e transporte
+                    </strong>
+                    <small>
+                      3 categorias
+                    </small>
+                  </span>
+                  <span class="sector-plus"
+                  aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div class="sector-options">
+                  <button type="button" data-problem-category="Logística"
+                  data-sector="Logística e transporte" aria-pressed="false">
+                    Entregas e distribuição
+                  </button>
+                  <button
+                  type="button" data-problem-category="Estoque" data-sector="Logística e transporte"
+                  aria-pressed="false">
+                    Estoque e armazenagem
+                  </button>
+                  <button type="button"
+                  data-problem-category="Logística" data-sector="Logística e transporte" aria-pressed="false">
+                    Transporte
+                  de cargas
+                  </button>
+                </div>
+              </details>
+              <details class="sector-card">
+                <summary>
+                  <span class="sector-icon" aria-hidden="true">
+                    ⌘
+                  </span>
+                  <span class="sector-copy">
+                    <strong>
+                      Tecnologia
+                    e sistemas
+                    </strong>
+                    <small>
+                      3 categorias
+                    </small>
+                  </span>
+                  <span class="sector-plus"
+                  aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div class="sector-options">
+                  <button type="button" data-problem-category="Tecnologia"
+                  data-sector="Tecnologia e sistemas" aria-pressed="false">
+                    Sistemas e integrações
+                  </button>
+                  <button
+                  type="button" data-problem-category="Programação" data-sector="Tecnologia e sistemas"
+                  aria-pressed="false">
+                    Programação e automação
+                  </button>
+                  <button type="button"
+                  data-problem-category="Tecnologia" data-sector="Tecnologia e sistemas" aria-pressed="false">
+                    Suporte
+                  técnico
+                  </button>
+                </div>
+              </details>
+              <details class="sector-card">
+                <summary>
+                  <span class="sector-icon" aria-hidden="true">
+                    ▤
+                  </span>
+                  <span
+                  class="sector-copy">
+                    <strong>
+                      Fornecedores e indústria
+                    </strong>
+                    <small>
+                      3 categorias
+                    </small>
+                  </span>
+                  <span
+                  class="sector-plus" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div class="sector-options">
+                  <button type="button" data-problem-category="Fornecedores"
+                  data-sector="Fornecedores e indústria" aria-pressed="false">
+                    Qualidade dos materiais
+                  </button>
+                  <button
+                  type="button" data-problem-category="Fornecedores" data-sector="Fornecedores e indústria"
+                  aria-pressed="false">
+                    Prazos e contratos
+                  </button>
+                  <button type="button"
+                  data-problem-category="Operações" data-sector="Fornecedores e indústria" aria-pressed="false">
+                    Produção
+                  e processos
+                  </button>
+                </div>
+              </details>
+              <details class="sector-card">
+                <summary>
+                  <span class="sector-icon" aria-hidden="true">
+                    $
+                  </span>
+                  <span class="sector-copy">
+                    <strong>
+                      Financeiro
+                    e bancos
+                    </strong>
+                    <small>
+                      3 categorias
+                    </small>
+                  </span>
+                  <span class="sector-plus"
+                  aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div class="sector-options">
+                  <button type="button" data-problem-category="Financeiro"
+                  data-sector="Financeiro e bancos" aria-pressed="false">
+                    Cobranças e pagamentos
+                  </button>
+                  <button
+                  type="button" data-problem-category="Financeiro" data-sector="Financeiro e bancos"
+                  aria-pressed="false">
+                    Crédito empresarial
+                  </button>
+                  <button type="button"
+                  data-problem-category="Financeiro" data-sector="Financeiro e bancos" aria-pressed="false">
+                    Conciliação
+                  financeira
+                  </button>
+                </div>
+              </details>
+              <details class="sector-card">
+                <summary>
+                  <span class="sector-icon" aria-hidden="true">
+                    ◇
+                  </span>
+                  <span class="sector-copy">
+                    <strong>
+                      Comércio e
+                    varejo
+                    </strong>
+                    <small>
+                      3 categorias
+                    </small>
+                  </span>
+                  <span class="sector-plus"
+                  aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div class="sector-options">
+                  <button type="button" data-problem-category="Atendimento"
+                  data-sector="Comércio e varejo" aria-pressed="false">
+                    Atendimento ao cliente
+                  </button>
+                  <button
+                  type="button" data-problem-category="Estoque" data-sector="Comércio e varejo"
+                  aria-pressed="false">
+                    Estoque e pedidos
+                  </button>
+                  <button type="button" data-problem-category="Operações"
+                  data-sector="Comércio e varejo" aria-pressed="false">
+                    Operação de lojas
+                  </button>
+                </div>
+              </details>
+              <details class="sector-card">
+                <summary>
+                  <span class="sector-icon" aria-hidden="true">
+                    +
+                  </span>
+                  <span class="sector-copy">
+                    <strong>
+                      Saúde e
+                    clínicas
+                    </strong>
+                    <small>
+                      3 categorias
+                    </small>
+                  </span>
+                  <span class="sector-plus"
+                  aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div class="sector-options">
+                  <button type="button" data-problem-category="Operações"
+                  data-sector="Saúde e clínicas" aria-pressed="false">
+                    Rotina e processos
+                  </button>
+                  <button type="button"
+                  data-problem-category="Fornecedores" data-sector="Saúde e clínicas" aria-pressed="false">
+                    Fornecedores
+                  e materiais
+                  </button>
+                  <button type="button" data-problem-category="Tecnologia"
+                  data-sector="Saúde e clínicas" aria-pressed="false">
+                    Sistemas e agendamentos
+                  </button>
+                </div>
+              </details>
+              <details class="sector-card">
+                <summary>
+                  <span class="sector-icon" aria-hidden="true">
+                    ≡
+                  </span>
+                  <span
+                  class="sector-copy">
+                    <strong>
+                      Administração e serviços
+                    </strong>
+                    <small>
+                      3 categorias
+                    </small>
+                  </span>
+                  <span
+                  class="sector-plus" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div class="sector-options">
+                  <button type="button" data-problem-category="Administração"
+                  data-sector="Administração e serviços" aria-pressed="false">
+                    Processos administrativos
+                  </button>
+                  <button
+                  type="button" data-problem-category="Atendimento" data-sector="Administração e serviços"
+                  aria-pressed="false">
+                    Atendimento e suporte
+                  </button>
+                  <button type="button"
+                  data-problem-category="Operações" data-sector="Administração e serviços" aria-pressed="false">
+                    Gestão
+                  de equipes
+                  </button>
+                </div>
+              </details>
+              <details class="sector-card">
+                <summary>
+                  <span class="sector-icon" aria-hidden="true">
+                    ○
+                  </span>
+                  <span class="sector-copy">
+                    <strong>
+                      Esportes e
+                    lazer
+                    </strong>
+                    <small>
+                      3 categorias
+                    </small>
+                  </span>
+                  <span class="sector-plus"
+                  aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div class="sector-options">
+                  <button type="button" data-problem-category="Esportes"
+                  data-sector="Esportes e lazer" aria-pressed="false">
+                    Gestão de espaços
+                  </button>
+                  <button type="button"
+                  data-problem-category="Administração" data-sector="Esportes e lazer" aria-pressed="false">
+                    Organização
+                  de equipes
+                  </button>
+                  <button type="button" data-problem-category="Tecnologia"
+                  data-sector="Esportes e lazer" aria-pressed="false">
+                    Sistemas e inscrições
+                  </button>
+                </div>
+              </details>
+              <details class="sector-card">
+                <summary>
+                  <span class="sector-icon" aria-hidden="true">
+                    ⌂
+                  </span>
+                  <span class="sector-copy">
+                    <strong>
+                      Construção
+                    e imóveis
+                    </strong>
+                    <small>
+                      3 categorias
+                    </small>
+                  </span>
+                  <span class="sector-plus"
+                  aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <div class="sector-options">
+                  <button type="button" data-problem-category="Fornecedores"
+                  data-sector="Construção e imóveis" aria-pressed="false">
+                    Materiais e fornecedores
+                  </button>
+                  <button
+                  type="button" data-problem-category="Operações" data-sector="Construção e imóveis"
+                  aria-pressed="false">
+                    Obras e prazos
+                  </button>
+                  <button type="button"
+                  data-problem-category="Administração" data-sector="Construção e imóveis" aria-pressed="false">
+                    Gestão
+                  de imóveis
+                  </button>
+                </div>
+              </details>
+            </div>
+            <input id="issueSector" name="sector" type="hidden">
+            <p class="sector-feedback" data-sector-feedback role="status">
+              O setor é opcional. Você também pode escolher
+            uma categoria diretamente no formulário.
+            </p>
+          </section>
+          <label for="issueTitle">
+            Resuma o problema *
+          </label>
+          <input id="issueTitle" name="title" required
+          maxlength="110" placeholder="Ex.: Estamos sem controle confiável de estoque">
+          <label for="issueCategory">
+            Qual categoria descreve o problema? *
+          </label>
+          <select id="issueCategory"
+          name="category" required>
+            <option value="">
+              Escolha uma categoria
+            </option>
+            <option>
+              Estoque
+            </option>
+            <option>
+              Logística
+            </option>
+            <option>
+              Programação
+            </option>
+            <option>
+              Esportes
+            </option>
+            <option>
+              Administração
+            </option>
+            <option>
+              Tecnologia
+            </option>
+            <option>
+              Fornecedores
+            </option>
+            <option>
+              Financeiro
+            </option>
+            <option>
+              Atendimento
+            </option>
+            <option>
+              Operações
+            </option>
+            <option>
+              Outro
+            </option>
+          </select>
+          <label for="issueDescription">
+            Conte os detalhes *
+          </label>
+          <textarea id="issueDescription" name="description"
+          required minlength="12" maxlength="700" rows="5"
+          placeholder="O que está acontecendo, qual é o impacto e que tipo de solução ajudaria?">
+          </textarea>
+          <div class="wizard-actions">
+            <button class="btn btn-primary" type="button" data-next-step>
+              Continuar →
+            </button>
+          </div>
+        </section>
+        <section class="wizard-step" data-step="2" hidden>
+          <h2>
+            Qual empresa está publicando?
+          </h2>
+          <p class="form-intro">
+            Esses dados identificam sua empresa no registro.
+          </p>
+          <label for="issueCompany">
+            Nome da sua empresa *
+          </label>
+          <input id="issueCompany" name="company" required
+          maxlength="90" placeholder="Razão social ou nome conhecido">
+          <label for="issueCnpj">
+            CNPJ *
+          </label>
+          <input id="issueCnpj" name="cnpj" required inputmode="numeric"
+          autocomplete="organization" placeholder="00.000.000/0000-00" maxlength="18">
+          <label for="issueRegion">
+            Cidade e estado
+          </label>
+          <input id="issueRegion" name="region"
+          placeholder="Ex.: Campinas, SP">
+          <div class="logo-upload">
+            <div>
+              <label for="issueLogo">
+                Ícone ou logo da empresa
+                <span class="optional">
+                  (opcional)
+                </span>
+              </label>
+              <p class="upload-hint">
+                A imagem aparecerá junto ao nome da sua empresa nos problemas publicados.
+              </p>
+            </div>
+            <input class="file-input" id="issueLogo" name="logo" type="file"
+            accept="image/png,image/jpeg,image/webp">
+            <div class="logo-preview" id="issueLogoPreview" hidden>
+            </div>
+          </div>
+          <div class="notice">
+            <span class="status-icon" data-status="open">
+            </span>
+            <span>
+              Após publicar, o status começa
+            como
+              <strong>
+                Não resolvido
+              </strong>
+              .
+            </span>
+          </div>
+          <div class="wizard-actions split">
+            <button class="btn btn-secondary" type="button" data-previous-step>
+              ←
+            Voltar
+            </button>
+            <button class="btn btn-primary" type="submit">
+              Publicar problema
+            </button>
+          </div>
+        </section>
+      </form>
+    </main>
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="index.html">
+        <svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true">
+          <rect class="brand-tile" x="2" y="2" width="36" height="36" rx="10" />
+          <path class="brand-line" d="M8 13h19M21 7l6 6-6 6M32 27H13M19 21l-6 6 6 6" />
+        </svg>
+        <span class="brand-wordmark">
+          Bate
+          <em>
+            e
+          </em>
+          Volta
+        </span>
+      </a>
+      <div class="footer-links">
+        <a href="reclamacoes.html">
+          Registrar problema
+        </a>
+        <a href="buscar-solucoes.html">
+          Oferecer
+        solução
+        </a>
+        <a href="rankings.html">
+          Rankings
+        </a>
+      </div>
+      <small>
+        Transparência e solução entre empresas ·
+        <span data-year>
+        </span>
+      </small>
+    </footer>
+    <div class="toast" role="status" aria-live="polite">
+    </div>
+    <dialog class="login-dialog" aria-labelledby="accessDialogTitle">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Fechar">
+          ×
+        </button>
+        <span class="eyebrow">
+          ÁREA DE
+        EMPRESAS
+        </span>
+        <h2 id="accessDialogTitle">
+          Entrar no Bate e Volta
+        </h2>
+        <p>
+          O acesso e a criação de contas ainda não estão conectados neste protótipo. Você pode testar as publicações e
+        propostas neste navegador.
+        </p>
+        <button class="btn btn-primary">
+          Entendi
+        </button>
+      </form>
+    </dialog>
+  </body>
+</html>
