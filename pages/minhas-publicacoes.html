@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#25243B">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <title>
+      Minhas reclamações | Bate e Volta
+    </title>
+    <meta name="description" content="Acompanhe as respostas e o status das suas publicações.">
+    <!-- Carrega a preferência de tema antes dos estilos da página. -->
+    <script src="../scripts/theme.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+    <link rel="stylesheet" href="../styles/styles.css">
+    <link rel="stylesheet" href="../styles/motion.css">
+    <link rel="stylesheet" href="../styles/chat.css">
+    <link rel="stylesheet" href="../styles/contracts.css">
+    <!-- Tokens de cor compartilhados entre os temas claro e escuro. -->
+    <link rel="stylesheet" href="../styles/theme.css">
+    <!-- Estilo leve de confirmação visual para cliques. -->
+    <link rel="stylesheet" href="../styles/interaction-feedback.css">
+    <link rel="stylesheet" href="../styles/proposals.css">
+    <script src="../scripts/proposals.js" defer></script>
+    <link rel="stylesheet" href="../styles/publication-deletion.css">
+    <script src="../scripts/publication-deletion.js" defer></script>
+    <!-- Dados locais da conta usados pelo site. -->
+    <script src="../scripts/accounts/store.js" defer></script>
+    <script src="../scripts/app.js" defer>
+    </script>
+    <script src="../scripts/motion.js" defer></script>
+    <script src="../scripts/payments/config.js" defer></script>
+    <script src="../scripts/contracts/store.js" defer></script>
+    <link rel="stylesheet" href="../styles/chat-safety.css">
+    <script src="../scripts/chat-safety.js" defer></script>
+    <script src="../scripts/chat-audio.js" defer></script>
+    <script src="../scripts/chat-safety-feedback.js" defer></script>
+    <script src="../scripts/chat-safety-ui.js" defer></script>
+    <script src="../scripts/chat.js" defer></script>
+    <!-- Comportamento do pulso e do som curto dos botões. -->
+    <script src="../scripts/interaction-feedback.js" defer></script>
+    <link rel="stylesheet" href="../styles/header-navigation.css">
+    <script src="../scripts/header-navigation.js" defer></script>
+  </head>
+  <body data-page="mine">
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Bate e Volta, início">
+        <svg class="brand-symbol" viewBox="0 0 40 40"
+        aria-hidden="true">
+          <rect class="brand-tile" x="2" y="2" width="36" height="36" rx="10" />
+          <path class="brand-line" d="M8 13h19M21 7l6 6-6 6M32 27H13M19 21l-6 6 6 6" />
+        </svg>
+        <span class="brand-wordmark">
+          Bate
+          <em>
+            e
+          </em>
+          Volta
+        </span>
+      </a>
+      <button class="mobile-nav-toggle" aria-label="Abrir navegação" aria-expanded="false">
+        ☰
+      </button>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <details class="nav-menu">
+          <summary>
+            Para você
+            <span aria-hidden="true">
+              ⌄
+            </span>
+          </summary>
+          <div class="nav-menu-panel">
+            <a href="reclamacoes.html">
+              Fazer reclamação
+            </a>
+            <a
+            href="minhas-publicacoes.html">
+              Minhas publicações
+            </a>
+            <a href="conversas.html?perfil=publicador">Meus bate-papos</a>
+          </div>
+        </details>
+        <details class="nav-menu">
+          <summary>
+            Para sua empresa
+            <span aria-hidden="true">
+              ⌄
+            </span>
+          </summary>
+          <div class="nav-menu-panel">
+            <a href="buscar-solucoes.html">
+              Buscar problemas para resolver
+            </a>
+            <a
+            href="para-empresas.html">
+              Como oferecer soluções
+            </a>
+            <a href="conversas.html?perfil=proponente">Bate-papos de propostas</a>
+          </div>
+        </details>
+        <button class="mobile-login" type="button" data-login="login">
+          Entrar
+        </button>
+      </nav>
+      <!-- Atalho direto para as conversas da empresa. -->
+      <a class="header-chat-link" data-header-chat href="conversas.html?perfil=publicador" aria-label="Abrir bate-papo" title="Bate-papo">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2v-5a7.5 7.5 0 0 1 6-12.5h2.5a7.5 7.5 0 0 1 7.5 8Z" />
+          <path d="M8 9h8M8 13h5" />
+        </svg>
+      </a>
+
+      <form class="header-company-search" data-company-search action="buscar-solucoes.html" method="get" role="search">
+        <label class="sr-only" for="headerCompanyQuery">
+          Buscar desafios de outras empresas
+        </label>
+        <input
+        id="headerCompanyQuery" type="search" name="termo" placeholder="Desafios de empresas">
+        <button type="submit"
+        aria-label="Buscar desafios de outras empresas">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 5 5" />
+          </svg>
+        </button>
+      </form>
+      <div class="header-actions">
+        <!-- Alternância de tema; theme.js atualiza ícone, rótulo e preferência salva. -->
+        <button
+          class="theme-toggle"
+          type="button"
+          data-theme-toggle
+          aria-label="Ativar modo escuro"
+          aria-pressed="false"
+          title="Ativar modo escuro">
+          <svg
+            data-theme-icon="moon"
+            viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path d="M20.6 14.2A8.8 8.8 0 0 1 9.8 3.4 8.9 8.9 0 1 0 20.6 14.2Z" />
+          </svg>
+          <svg
+            data-theme-icon="sun"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            hidden>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42" />
+            <path d="m17.65 17.65 1.42 1.42M2 12h2m16 0h2" />
+            <path d="m4.93 19.07 1.42-1.42m11.3-11.3 1.42-1.42" />
+          </svg>
+        </button>
+        <button class="btn btn-quiet" type="button" data-login="login">
+          Entrar
+        </button>
+        <button
+        class="btn btn-primary" type="button" data-login="signup">
+          Criar conta
+        </button>
+      </div>
+    </header>
+    <main class="page-container">
+      <div class="page-heading page-heading-row">
+        <div>
+          <span class="eyebrow">
+            SEU HISTÓRICO
+          </span>
+          <h1>
+            Minhas reclamações
+          </h1>
+          <p>
+            Acompanhe as propostas e veja o que já foi resolvido.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="reclamacoes.html">
+          + Publicar problema
+        </a>
+      </div>
+      <div class="status-tabs" role="tablist" aria-label="Publicações e bate-papo">
+        <button class="status-tab active" type="button" role="tab"
+        aria-selected="true" aria-controls="mineCasesPanel" data-mine-filter="all">
+          Todas
+        </button>
+        <button class="status-tab" type="button" role="tab"
+        aria-selected="false" aria-controls="mineCasesPanel" data-mine-filter="open">
+          Não
+        resolvidas
+        </button>
+        <button class="status-tab" type="button" role="tab"
+        aria-selected="false" aria-controls="mineCasesPanel" data-mine-filter="progress">
+          Em resolução
+        </button>
+        <button class="status-tab" type="button" role="tab"
+        aria-selected="false" aria-controls="mineCasesPanel" data-mine-filter="resolved">
+          Resolvidas
+        </button>
+        <button class="status-tab" type="button" role="tab"
+        aria-selected="false" aria-controls="mineChatPanel" data-mine-view="chat">
+          Bate-papo
+        </button>
+      </div>
+      <section id="mineCasesPanel" data-mine-cases-panel role="tabpanel">
+        <div class="case-list" data-my-cases>
+        </div>
+        <div class="empty-state" data-mine-empty hidden>
+          <h2>
+            Suas publicações aparecerão aqui
+          </h2>
+          <p>
+            Registre um problema para acompanhar as respostas nesta página.
+          </p>
+          <a class="btn btn-primary"
+          href="reclamacoes.html">
+            Registrar problema
+          </a>
+        </div>
+      </section>
+      <section class="mine-chat-panel" id="mineChatPanel" data-mine-chat-panel
+      data-chat-page hidden role="tabpanel" aria-label="Bate-papo de resolução">
+        <div class="mine-chat-heading">
+          <div>
+            <span class="eyebrow">BATE-PAPOS DAS PROPOSTAS</span>
+            <h2>Bate-papo de resolução</h2>
+            <p>Converse sobre prazos, dúvidas e próximos passos da solução.</p>
+          </div>
+        </div>
+        <section class="chat-workspace" aria-label="Caixa de bate-papo">
+          <aside class="chat-sidebar">
+            <div class="chat-sidebar-heading">
+              <h2>Bate-papos</h2>
+              <p>Propostas e mensagens recentes</p>
+            </div>
+            <div class="chat-list" data-chat-list></div>
+          </aside>
+          <section class="chat-thread" aria-label="Mensagens do bate-papo">
+            <div class="chat-empty-state" data-chat-empty>
+              <span class="chat-empty-symbol" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.2A7.5 7.5 0 1 1 20 11.5Z" />
+                  <path d="M8 11h8M8 14h5" />
+                </svg>
+              </span>
+              <h2>Escolha um bate-papo</h2>
+              <p>Quando uma empresa apresentar uma proposta, vocês podem conversar por aqui sobre como colocar a solução em prática.</p>
+            </div>
+            <div class="chat-active" data-chat-active hidden>
+              <header class="chat-thread-heading">
+                <div>
+                  <h2 data-chat-title></h2>
+                  <p data-chat-subtitle></p>
+                </div>
+                <span class="chat-side-label" data-chat-role-label></span>
+              </header>
+              <div class="chat-contract-action">
+                <a class="btn btn-primary" data-contract-link>Fechar negócio e formar contrato</a>
+                <small data-contract-status></small>
+              </div>
+              <div class="chat-messages" data-chat-messages role="log"
+              aria-live="polite" aria-relevant="additions"></div>
+              <form class="chat-compose" data-chat-form>
+                <label class="sr" for="mineChatMessage">Escreva uma mensagem</label>
+                <textarea id="mineChatMessage" name="message" maxlength="1200"
+                required placeholder="Escreva uma mensagem..."></textarea>
+                <div class="chat-compose-footer">
+                  <small>As mensagens ficam salvas neste bate-papo.</small>
+                  <button class="btn btn-primary" type="submit">Enviar mensagem</button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="../index.html">
+        <svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true">
+          <rect class="brand-tile" x="2" y="2" width="36" height="36" rx="10" />
+          <path class="brand-line" d="M8 13h19M21 7l6 6-6 6M32 27H13M19 21l-6 6 6 6" />
+        </svg>
+        <span class="brand-wordmark">
+          Bate
+          <em>
+            e
+          </em>
+          Volta
+        </span>
+      </a>
+      <div class="footer-links">
+        <a href="reclamacoes.html">
+          Registrar problema
+        </a>
+        <a href="buscar-solucoes.html">
+          Oferecer
+        solução
+        </a>
+        <a href="rankings.html">
+          Rankings
+        </a>
+      </div>
+      <small>
+        Transparência e solução entre empresas ·
+        <span data-year>
+        </span>
+      </small>
+    </footer>
+    <div class="toast" role="status" aria-live="polite">
+    </div>
+    <dialog class="login-dialog" aria-labelledby="accessDialogTitle">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Fechar">
+          ×
+        </button>
+        <span class="eyebrow">
+          ÁREA DE
+        EMPRESAS
+        </span>
+        <h2 id="accessDialogTitle">
+          Entrar no Bate e Volta
+        </h2>
+        <p>
+          O acesso e a criação de contas ainda não estão conectados neste protótipo. Você pode testar as publicações e
+        propostas neste navegador.
+        </p>
+        <button class="btn btn-primary">
+          Entendi
+        </button>
+      </form>
+    </dialog>
+    <!-- A confirmação evita a exclusão acidental de uma publicação. -->
+    <dialog class="publication-delete-dialog" aria-labelledby="delete-publication-title">
+      <form method="dialog">
+        <h2 id="delete-publication-title">Excluir problema?</h2>
+        <p>Você vai excluir esta publicação deste navegador.</p>
+        <p class="delete-publication-name" data-delete-name></p>
+        <p>Esta ação não pode ser desfeita.</p>
+        <div class="publication-delete-actions">
+          <button class="btn" value="cancel" autofocus>Cancelar</button>
+          <button class="btn delete-publication" value="confirm">Excluir problema</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
+
+
+

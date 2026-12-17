@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" preserveAspectRatio="none">
+  <!-- Azul e lilás perdem intensidade ao se aproximar da superfície do site. -->
+  <defs>
+    <linearGradient id="access-wash" x1="0" y1="0" x2="600" y2="760"
+      gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2169C2" stop-opacity=".96"/>
+      <stop offset=".38" stop-color="#365FC1" stop-opacity=".88"/>
+      <stop offset=".7" stop-color="#7371C7" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#A5A9DC" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#access-wash)"
+    d="M0 0h505c-5 160-71 274-188 382C215 477 100 542 0 581Z"/>
+</svg>

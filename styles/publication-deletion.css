@@ -1,0 +1,60 @@
+/* A ação destrutiva mantém contraste nos temas claro e escuro. */
+.btn.delete-publication {
+  color: #b42332;
+  border: 1px solid #e9c5ca;
+  background: var(--surface, #ffffff);
+}
+
+.btn.delete-publication:hover {
+  color: #a61b2b;
+  border-color: #d99aa3;
+  background: #fff1f2;
+}
+
+.btn.delete-publication svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.publication-delete-dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 20px;
+  background: var(--surface, #ffffff);
+  color: var(--text, #091e42);
+}
+
+.publication-delete-dialog::backdrop {
+  background: rgb(9 16 32 / 55%);
+}
+
+.publication-delete-dialog h2 {
+  margin: 0 0 12px;
+}
+
+.delete-publication-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.publication-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+:root[data-theme="dark"] .btn.delete-publication {
+  color: #fda4af;
+  border-color: #69434d;
+  background: var(--surface);
+}
+
+:root[data-theme="dark"] .btn.delete-publication:hover {
+  color: #fecdd3;
+  border-color: #a45c6a;
+  background: #39262f;
+}

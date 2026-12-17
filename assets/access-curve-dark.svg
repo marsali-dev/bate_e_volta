@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" preserveAspectRatio="none">
+  <!-- A curva usa tons mais profundos e se mistura à superfície escura. -->
+  <defs>
+    <linearGradient id="access-wash-dark" x1="0" y1="0" x2="600" y2="760"
+      gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#254E87" stop-opacity=".94"/>
+      <stop offset=".38" stop-color="#3D4588" stop-opacity=".78"/>
+      <stop offset=".7" stop-color="#625C9C" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#7973AD" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#access-wash-dark)"
+    d="M0 0h505c-5 160-71 274-188 382C215 477 100 542 0 581Z"/>
+</svg>

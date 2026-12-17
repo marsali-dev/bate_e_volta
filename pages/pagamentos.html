@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Painel demonstrativo de pagamentos entre empresas.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <script src="../scripts/theme.js"></script>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <link rel="stylesheet" href="../styles/theme.css">
+    <link rel="stylesheet" href="../styles/payments.css">
+    <link rel="stylesheet" href="../styles/header-navigation.css">
+    <link rel="stylesheet" href="../styles/interaction-feedback.css">
+    <title>Painel financeiro | Bate e Volta</title>
+    <!-- Módulos locais, carregados na ordem de dependência. -->
+    <link rel="stylesheet" href="../styles/proposals.css">
+    <script src="../scripts/proposals.js" defer></script>
+    <!-- Dados locais da conta usados pelo site. -->
+    <script src="../scripts/accounts/store.js" defer></script>
+    <script src="../scripts/app.js" defer></script>
+    <script src="../scripts/payments/config.js" defer></script>
+    <script src="../scripts/payments/calculations.js" defer></script>
+    <script src="../scripts/payments/plans.js" defer></script>
+    <script src="../scripts/payments/calculation-summary.js" defer></script>
+    <script src="../scripts/payments/payment-status.js" defer></script>
+    <script src="../scripts/payments/payment-history.js" defer></script>
+    <script src="../scripts/payments/simulation.js" defer></script>
+    <script src="../scripts/payments/store.js" defer></script>
+    <script src="../scripts/contracts/store.js" defer></script>
+    <script src="../scripts/payments/payment-ui.js" defer></script>
+    <script src="../scripts/header-navigation.js" defer></script>
+    <script src="../scripts/interaction-feedback.js" defer></script>
+  </head>
+  <body data-page="payments">
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Bate e Volta, início">
+        <svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true">
+          <rect class="brand-tile" x="2" y="2" width="36" height="36" rx="10" />
+          <path class="brand-line" d="M8 13h19M21 7l6 6-6 6M32 27H13M19 21l-6 6 6 6" />
+        </svg>
+        <span class="brand-wordmark">Bate <em>e</em> Volta</span>
+      </a>
+      <div class="header-actions payment-header-actions">
+        <a class="btn btn-secondary" href="../index.html">Início</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">
+          <svg data-theme-icon="moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.6 14.2A8.8 8.8 0 0 1 9.8 3.4 8.9 8.9 0 1 0 20.6 14.2Z" />
+          </svg>
+          <svg data-theme-icon="sun" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-container payment-page">
+      <a class="contract-back" href="minhas-publicacoes.html">← Minhas publicações</a>
+      <div class="payment-heading">
+        <span class="eyebrow">BATE E VOLTA · BETA</span>
+        <h1>Painel financeiro</h1>
+        <p>Acompanhe as condições e experimente o fluxo do contrato.</p>
+      </div>
+      <p class="payment-notice">
+        Demonstração local. Nenhum dinheiro é movimentado e nenhum documento fiscal é emitido.
+      </p>
+      <p class="payment-error" data-payment-error role="alert" hidden></p>
+
+      <section class="payment-panel" data-payment-list hidden>
+        <h2>Contratos assinados</h2>
+        <p>Abra um contrato salvo neste navegador ou veja o exemplo.</p>
+        <div class="payment-contract-list" data-contract-list></div>
+        <a class="btn btn-secondary" href="pagamentos.html?demo=1">Abrir exemplo de R$ 20.000</a>
+      </section>
+
+      <div class="payment-workspace" data-payment-workspace hidden>
+        <section class="payment-panel">
+          <div class="payment-panel-heading">
+            <div>
+              <a class="payment-back" href="pagamentos.html">← Todos os contratos</a>
+              <h2 data-payment-title></h2>
+              <p data-payment-parties></p>
+            </div>
+            <span class="payment-status" data-service-status></span>
+          </div>
+          <div class="payment-metrics" data-payment-metrics></div>
+          <p class="payment-detail" data-fee-detail></p>
+        </section>
+
+        <section class="payment-panel">
+          <h2>Parcelas e vencimentos</h2>
+          <p data-plan-description></p>
+          <div class="payment-items" data-payment-items></div>
+        </section>
+
+        <section class="payment-panel">
+          <h2>Controles da simulação</h2>
+          <p>Teste cada etapa. As ações ficam salvas neste navegador.</p>
+          <div class="payment-actions" data-service-actions></div>
+          <div class="payment-action-fields">
+            <label>
+              Motivo da contestação
+              <input data-dispute-reason maxlength="240" placeholder="Ex.: entrega divergente">
+            </label>
+            <label>
+              Avaliação final
+              <select data-rating>
+                <option value="5">5 de 5</option>
+                <option value="4">4 de 5</option>
+                <option value="3">3 de 5</option>
+                <option value="2">2 de 5</option>
+                <option value="1">1 de 5</option>
+              </select>
+            </label>
+          </div>
+          <p class="payment-detail" data-action-feedback role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="payment-panel">
+          <h2>Documentos de exemplo</h2>
+          <p>Anexe arquivos fictícios para organizar a demonstração. Até 800 KB por arquivo.</p>
+          <form class="payment-document-form" data-document-form>
+            <label>
+              Tipo de documento
+              <select data-document-category>
+                <option>Nota fiscal do serviço</option>
+                <option>Documento fiscal da comissão</option>
+                <option>Comprovante de pagamento</option>
+                <option>Histórico financeiro</option>
+              </select>
+            </label>
+            <label>
+              Arquivo local
+              <input type="file" accept="application/pdf,image/png,image/jpeg" data-document-file required>
+            </label>
+            <button class="btn btn-secondary" type="submit">Anexar exemplo</button>
+          </form>
+          <div class="payment-documents" data-document-list></div>
+        </section>
+
+        <section class="payment-panel">
+          <h2>Histórico financeiro</h2>
+          <ol class="payment-history" data-payment-history></ol>
+        </section>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="../index.html">Bate e Volta</a>
+      <small>Transparência e solução entre empresas</small>
+    </footer>
+  </body>
+</html>

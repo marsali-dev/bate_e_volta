@@ -1,0 +1,296 @@
+/* Página de acesso. As cores do painel acompanham o tema selecionado. */
+.account-page {
+  --account-wash: rgba(81, 72, 184, .10);
+  --account-page-wash: rgba(81, 72, 184, .07);
+  min-height: 100vh;
+  position: relative;
+  /* A cor da página vem do tema compartilhado com o restante do site. */
+  background:
+    radial-gradient(ellipse at 12% 8%, var(--account-page-wash), transparent 58%),
+    linear-gradient(115deg, var(--account-wash), transparent 62%),
+    var(--page);
+}
+
+.account-page [hidden] {
+  display: none !important;
+}
+
+:root[data-theme="dark"] .account-page {
+  --account-wash: rgba(142, 133, 240, .13);
+  --account-page-wash: rgba(118, 126, 217, .12);
+}
+
+/* Navegação sobre a página aberta, sem moldura ao redor do conteúdo. */
+.account-header {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 20px clamp(20px, 3vw, 48px);
+  pointer-events: none;
+}
+
+.account-header > * {
+  pointer-events: auto;
+}
+
+.account-home-link {
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.account-home-link:hover {
+  text-decoration: underline;
+}
+
+.account-theme {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--navy);
+}
+
+.account-theme svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A composição ocupa a tela inteira, sem borda, sombra ou cantos externos. */
+.account-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+}
+
+/* A curva transparente se dissolve sobre a superfície compartilhada. */
+.account-art {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 70px clamp(12px, 3vw, 48px) 20px;
+  background-image: url("../assets/access-curve.svg");
+  background-position: top left;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.account-art img {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+}
+
+:root[data-theme="dark"] .account-art {
+  /* A luz suave melhora a leitura dos ternos sobre a superfície escura. */
+  background-image:
+    url("../assets/access-curve-dark.svg"),
+    radial-gradient(ellipse at 46% 64%, rgba(137, 159, 202, .52), transparent 70%);
+}
+
+.account-panel {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 520px);
+  min-width: 0;
+  padding: 84px clamp(24px, 3.5vw, 52px) 36px;
+}
+
+/* A mesma marca do cabeçalho ganha destaque sobre os campos. */
+.account-brand {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 25px;
+}
+
+.account-brand svg.brand-symbol {
+  width: 52px;
+  height: 52px;
+}
+
+.account-brand .brand-wordmark {
+  font-size: clamp(25px, 2.7vw, 34px);
+}
+
+.account-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-muted);
+}
+
+.account-tabs button {
+  flex: 1;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.account-tabs button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--blue);
+}
+
+.account-panel h1 {
+  margin: 19px 0 4px;
+  color: var(--navy);
+  font: 800 clamp(27px, 3vw, 37px)/1.15 var(--head);
+  letter-spacing: -.04em;
+}
+
+#account-intro {
+  margin: 0 0 15px;
+  color: var(--text-muted);
+}
+
+/* Campos e seleção de imagem compartilham o mesmo acabamento. */
+#account-form label {
+  display: block;
+  margin: 11px 0 4px;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+#account-form label span {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+#account-form input:not([type="file"]):not([type="checkbox"]) {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.account-file-picker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.account-file-picker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#account-form .account-file-button {
+  flex: none;
+  margin: 0;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--pale);
+  color: var(--blue);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.account-file-picker input:focus-visible + .account-file-button {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+
+#account-file-name {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-submit {
+  width: 100%;
+  margin-top: 18px;
+  min-height: 46px;
+  background: var(--blue);
+  color: #FFFFFF;
+  font-size: 15px;
+}
+
+:root[data-theme="dark"] .account-submit {
+  background: #A69DFF;
+  color: #17142F;
+}
+
+.account-error {
+  color: #DC2626;
+  font-weight: 600;
+}
+
+.account-note {
+  margin: 13px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.account-overview .btn {
+  margin: 10px 6px 0 0;
+}
+
+/* No celular, a arte vira uma faixa acima do formulário. */
+@media (max-width: 760px) {
+  .account-header {
+    padding: 12px 16px;
+  }
+
+  .account-layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100svh;
+  }
+
+  .account-art {
+    padding: 60px 16px 8px;
+  }
+
+  .account-art img {
+    width: min(100%, 360px);
+  }
+
+  .account-panel {
+    width: min(100%, 480px);
+    padding: 18px 20px 28px;
+  }
+
+  .account-brand {
+    margin-bottom: 16px;
+  }
+
+  .account-brand svg.brand-symbol {
+    width: 42px;
+    height: 42px;
+  }
+}

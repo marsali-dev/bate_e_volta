@@ -1,0 +1,143 @@
+/*
+ * Cores de superfície e contraste dos dois temas.
+ * Os componentes usam estes tokens para mudar de aparência juntos.
+ */
+:root {
+  color-scheme: light;
+  --surface: #FFFFFF;
+  --surface-soft: #F8FAFC;
+  --surface-muted: #F3F5FA;
+  --surface-blue: #F4F7FC;
+  --surface-highlight: #DEEBFF;
+  --surface-hover: #F0F5FC;
+  --border-strong: #D7E3F6;
+  --text-muted: #596579;
+  --on-accent: #FFFFFF;
+  --feedback-ring: rgba(81, 72, 184, .22);
+
+  --home-mark-border: rgba(81, 72, 184, .16);
+  --home-mark-surface: rgba(235, 233, 248, .82);
+  --hub-border: rgba(222, 217, 208, .95);
+  --hub-link-border: rgba(222, 217, 208, .88);
+  --hub-surface: rgba(255, 255, 255, .83);
+  --hub-card-surface: rgba(255, 255, 255, .86);
+  --hub-card-hover: rgba(255, 255, 255, .97);
+}
+
+/* Tema escuro: fundo grafite azulado com texto claro e acentos violeta-azuis. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --navy: #E9EDF5;
+  --blue: #8E85F0;
+  --blue-hover: #756CDB;
+  --sky: #76BCD9;
+  --pale: #302F4E;
+  --page: #141821;
+  --border: #38414F;
+  --text: #C7CED9;
+
+  --surface: #202631;
+  --surface-soft: #222A35;
+  --surface-muted: #252D39;
+  --surface-blue: #222C3A;
+  --surface-highlight: #302F4E;
+  --surface-hover: #2A3340;
+  --border-strong: #48566B;
+  --text-muted: #A7B0BE;
+  --feedback-ring: rgba(142, 133, 240, .3);
+
+  --home-mark-border: #48566B;
+  --home-mark-surface: #302F4E;
+  --hub-border: #48566B;
+  --hub-link-border: #3B4657;
+  --hub-surface: #1B222D;
+  --hub-card-surface: #222B38;
+  --hub-card-hover: #2C3645;
+}
+
+/* Mantém o rodapé e os banners de chamada escuros quando o texto fica claro. */
+:root[data-theme="dark"] .site-footer,
+:root[data-theme="dark"] .business-callout {
+  background: #0E1420;
+  color: #F4F6FB;
+}
+
+/* Texto escuro sobre os botões e selos de destaque azul-violeta. */
+:root[data-theme="dark"] .btn-primary,
+:root[data-theme="dark"] .home-problem-search button,
+:root[data-theme="dark"] .step-dot.current,
+:root[data-theme="dark"] .step-dot.done,
+:root[data-theme="dark"] .chat-unread-count {
+  color: #141821;
+}
+
+/* Mantém o aviso legível mesmo com o tom de título claro do tema escuro. */
+:root[data-theme="dark"] .toast {
+  border-color: #0E1420;
+  background: #0E1420;
+  color: #F4F6FB;
+}
+
+/* Corrige o contraste do hub de navegação sobre o fundo escuro. */
+:root[data-theme="dark"] .home-hub {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .2);
+}
+
+:root[data-theme="dark"] .hub-link {
+  box-shadow: none;
+}
+
+/* Botão compacto do cabeçalho para alternar entre os temas. */
+.theme-toggle {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--navy);
+  transition:
+    color 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--blue);
+  background: var(--pale);
+  color: var(--blue);
+}
+
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.theme-toggle [hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle {
+    transition: none;
+  }
+}
+
+/* Organiza o seletor e o atalho da página de conversas no cabeçalho móvel. */
+@media (max-width: 800px) {
+  .site-header > .header-actions {
+    order: 3;
+  }
+
+  .site-header > .chat-header-cta {
+    order: 4;
+  }
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#25243B">
+    <title>Acesso à conta | Bate e Volta</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <script src="../scripts/theme.js"></script>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <link rel="stylesheet" href="../styles/theme.css">
+    <link rel="stylesheet" href="../styles/account.css">
+    <link rel="stylesheet" href="../styles/account-security.css">
+    <script src="../scripts/accounts/store.js" defer></script>
+    <script src="../scripts/accounts/form-security.js" defer></script>
+    <script src="../scripts/accounts/access.js" defer></script>
+  </head>
+  <body class="account-page">
+    <!-- Controles de navegação fora do painel de acesso. -->
+    <header class="account-header">
+      <a class="account-home-link" href="../index.html">← Voltar ao início</a>
+      <button class="account-theme" type="button" data-theme-toggle
+        aria-label="Ativar modo escuro">
+        <svg data-theme-icon="moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/>
+        </svg>
+        <svg data-theme-icon="sun" viewBox="0 0 24 24" aria-hidden="true" hidden>
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>
+        </svg>
+      </button>
+    </header>
+
+    <main class="account-layout">
+      <!-- A curva pertence ao painel; a arte transparente mantém os objetos proporcionais. -->
+      <div class="account-art">
+        <img src="../assets/mulher-e-homem-apertando-as-maos.png"
+          alt="Uma mulher e um homem de perfil apertam as mãos ao lado de uma mesa e uma planta."
+          width="1080" height="720">
+      </div>
+
+      <!-- Os formulários são alternados sem sair da página de acesso. -->
+      <section class="account-panel" aria-labelledby="account-title">
+        <!-- A marca original aparece junto aos campos de acesso. -->
+        <a class="brand account-brand" href="../index.html" aria-label="Bate e Volta, início">
+          <svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true">
+            <rect class="brand-tile" x="2" y="2" width="36" height="36" rx="10"/>
+            <path class="brand-line" d="M8 13h19M21 7l6 6-6 6M32 27H13M19 21l-6 6 6 6"/>
+          </svg>
+          <span class="brand-wordmark">Bate <em>e</em> Volta</span>
+        </a>
+        <div class="account-tabs" aria-label="Opções de acesso">
+          <button type="button" data-account-mode="cadastro">Criar conta</button>
+          <button type="button" data-account-mode="entrar">Entrar</button>
+        </div>
+        <h1 id="account-title">Crie sua conta</h1>
+        <p id="account-intro">Cadastre sua empresa para começar.</p>
+
+        <form id="account-form">
+          <div data-signup-fields>
+            <label for="account-name">Nome da empresa</label>
+            <input id="account-name" name="name" autocomplete="organization"
+              maxlength="90" required placeholder="Nome da empresa">
+            <label for="account-cnpj">CNPJ</label>
+            <input id="account-cnpj" name="cnpj" inputmode="numeric"
+              maxlength="18" required placeholder="00.000.000/0000-00">
+            <label for="account-logo">Logo da empresa <span>(opcional)</span></label>
+            <div class="account-file-picker">
+              <input id="account-logo" name="logo" type="file"
+                accept="image/png,image/jpeg,image/webp" aria-describedby="account-file-name">
+              <label class="account-file-button" for="account-logo">Escolher imagem</label>
+              <span id="account-file-name">Nenhuma imagem escolhida</span>
+            </div>
+          </div>
+          <label for="account-email">E-mail de acesso</label>
+          <input id="account-email" name="email" type="email"
+            autocomplete="email" required placeholder="voce@empresa.com">
+          <label for="account-password">Senha</label>
+          <div class="account-password-field">
+            <input id="account-password" name="password" type="text"
+              autocomplete="new-password" minlength="8" required
+              placeholder="Mínimo de 8 caracteres">
+            <button type="button" class="account-password-toggle"
+              aria-controls="account-password" aria-label="Ocultar senha">
+              Ocultar
+            </button>
+          </div>
+          <div data-signup-fields>
+            <label for="account-confirm">Confirme a senha</label>
+            <input id="account-confirm" name="confirm" type="password"
+              autocomplete="new-password" minlength="8" required>
+          </div>
+          <!-- Verificação local de demonstração, disponível somente no cadastro. -->
+          <div class="account-verification" data-signup-fields>
+            <label for="account-human-check">
+              <input id="account-human-check" name="humanCheck" type="checkbox" required>
+              <span>Não sou um robô</span>
+            </label>
+            <small>Verificação simulada da versão beta.</small>
+          </div>
+          <p class="account-error" role="alert" hidden></p>
+          <button class="btn btn-primary account-submit" type="submit">
+            Criar conta
+          </button>
+        </form>
+
+        <div class="account-overview" hidden>
+          <p>Empresa conectada</p>
+          <strong data-current-name></strong>
+          <p data-current-cnpj></p>
+          <a class="btn btn-primary" href="reclamacoes.html">Publicar problema</a>
+          <button class="btn btn-secondary" type="button" data-logout>Sair da conta</button>
+        </div>
+        <p class="account-note">Protótipo beta. Os dados da conta ficam neste navegador.</p>
+      </section>
+    </main>
+  </body>
+</html>

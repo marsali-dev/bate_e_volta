@@ -1,0 +1,54 @@
+/* Controle compacto para mostrar ou ocultar a primeira senha. */
+.account-password-field {
+  position: relative;
+}
+
+#account-form .account-password-field input {
+  padding-right: 78px;
+}
+
+.account-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%);
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pale);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Caixa de um clique para a demonstração da verificação. */
+.account-verification {
+  margin-top: 15px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+#account-form .account-verification label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  cursor: pointer;
+}
+
+#account-form .account-verification input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.account-verification small {
+  display: block;
+  margin: 3px 0 0 30px;
+  color: var(--text-muted);
+  font-size: 12px;
+}

@@ -1,0 +1,81 @@
+/* Propostas independentes dentro de cada publicação. */
+.proposal-list {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proposal-row {
+  min-width: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.case-response .proposal-count {
+  margin: 0;
+  font-size: 12px;
+}
+
+.proposal-row p {
+  overflow-wrap: anywhere;
+}
+
+.proposal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.proposal-chat,
+.proposal-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--navy);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.proposal-check::before {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  content: "";
+}
+
+.proposal-check[aria-pressed="true"] {
+  border-color: var(--sky);
+  color: var(--sky);
+}
+
+.proposal-check[aria-pressed="true"]::before {
+  content: "✓";
+  font-size: 12px;
+}
+
+.proposal-accepted {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--sky);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.proposal-chat:focus-visible,
+.proposal-check:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+}

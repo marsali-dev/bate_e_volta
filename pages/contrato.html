@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Prepare e revise a minuta de um negócio entre empresas.">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <script src="../scripts/theme.js"></script>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <link rel="stylesheet" href="../styles/theme.css">
+    <link rel="stylesheet" href="../styles/contracts.css">
+    <link rel="stylesheet" href="../styles/payments.css">
+    <link rel="stylesheet" href="../styles/interaction-feedback.css">
+    <title>Contrato de serviço | Bate e Volta</title>
+    <!-- Dados da conversa, modelos e editor são carregados nesta ordem. -->
+    <link rel="stylesheet" href="../styles/proposals.css">
+    <script src="../scripts/chat-safety.js" defer></script>
+    <script src="../scripts/proposals.js" defer></script>
+    <!-- Dados locais da conta usados pelo site. -->
+    <script src="../scripts/accounts/store.js" defer></script>
+    <script src="../scripts/app.js" defer></script>
+    <script src="../scripts/payments/config.js" defer></script>
+    <script src="../scripts/payments/calculations.js" defer></script>
+    <script src="../scripts/payments/plans.js" defer></script>
+    <script src="../scripts/payments/plan-editor.js" defer></script>
+    <script src="../scripts/contracts/store.js" defer></script>
+    <script src="../scripts/contracts/templates.js" defer></script>
+    <script src="../scripts/contracts/assistant.js" defer></script>
+    <script src="../scripts/contracts/pencil-sound.js" defer></script>
+    <script src="../scripts/contracts/signature.js" defer></script>
+    <script src="../scripts/contracts/pdf.js" defer></script>
+    <script src="../scripts/contracts/generation-ui.js" defer></script>
+    <script src="../scripts/contracts/review.js" defer></script>
+    <script src="../scripts/contracts/editor.js" defer></script>
+    <script src="../scripts/interaction-feedback.js" defer></script>
+    <link rel="stylesheet" href="../styles/header-navigation.css">
+    <script src="../scripts/header-navigation.js" defer></script>
+  </head>
+  <body data-page="contract">
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Bate e Volta, início">
+        <svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true">
+          <rect class="brand-tile" x="2" y="2" width="36" height="36" rx="10" />
+          <path class="brand-line" d="M8 13h19M21 7l6 6-6 6M32 27H13M19 21l-6 6 6 6" />
+        </svg>
+        <span class="brand-wordmark">Bate <em>e</em> Volta</span>
+      </a>
+      
+      <!-- Atalho direto para as conversas da empresa. -->
+      <a class="header-chat-link" data-header-chat href="conversas.html?perfil=publicador" aria-label="Abrir bate-papo" title="Bate-papo">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2v-5a7.5 7.5 0 0 1 6-12.5h2.5a7.5 7.5 0 0 1 7.5 8Z" />
+          <path d="M8 9h8M8 13h5" />
+        </svg>
+      </a>
+<div class="header-actions contract-header-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ativar modo escuro">
+          <svg data-theme-icon="moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.6 14.2A8.8 8.8 0 0 1 9.8 3.4 8.9 8.9 0 1 0 20.6 14.2Z" />
+          </svg>
+          <svg data-theme-icon="sun" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-container contract-page">
+      <a class="contract-back" data-contract-back href="conversas.html">← Voltar ao bate-papo</a>
+      <div class="contract-heading">
+        <span class="eyebrow">FECHAMENTO DE NEGÓCIO</span>
+        <h1>Contrato de serviço</h1>
+        <p data-contract-intro>Escolha um modelo, ajuste os detalhes e envie o contrato para a outra empresa revisar.</p>
+      </div>
+
+      <p class="contract-alert" data-contract-error role="alert" hidden></p>
+
+      <form class="contract-layout" data-contract-form hidden>
+        <div class="contract-editor">
+          <section class="contract-section" aria-labelledby="parties-title">
+            <h2 id="parties-title">Empresas do negócio</h2>
+            <div class="contract-fields">
+              <label>
+                Empresa que contrata
+                <input name="clientName" data-client-name maxlength="160" required>
+              </label>
+              <label>
+                CNPJ da empresa que contrata
+                <input name="clientCnpj" inputmode="text" maxlength="18" required placeholder="00.000.000/0000-00">
+              </label>
+              <label>
+                Empresa que presta o serviço
+                <input name="supplierName" data-supplier-name maxlength="160" required>
+              </label>
+              <label>
+                CNPJ da empresa que presta o serviço
+                <input name="supplierCnpj" inputmode="text" maxlength="18" required placeholder="00.000.000/0000-00">
+              </label>
+              <label>
+                Representante da empresa que contrata
+                <input name="clientRepresentative" maxlength="120" required>
+              </label>
+              <label>
+                Representante da empresa que presta o serviço
+                <input name="supplierRepresentative" maxlength="120" required>
+              </label>
+            </div>
+          </section>
+
+          <section class="contract-section" aria-labelledby="model-title">
+            <h2 id="model-title">Modelo de serviço</h2>
+            <p>Selecione o tipo mais próximo do trabalho combinado.</p>
+            <fieldset class="contract-models">
+              <legend class="sr-only">Tipo de contrato</legend>
+              <label><input type="radio" name="model" value="consultoria" checked> Consultoria</label>
+              <label><input type="radio" name="model" value="tecnologia"> Tecnologia</label>
+              <label><input type="radio" name="model" value="logistica"> Logística</label>
+              <label><input type="radio" name="model" value="manutencao"> Manutenção</label>
+              <label><input type="radio" name="model" value="marketing"> Marketing</label>
+              <label><input type="radio" name="model" value="outros"> Outros serviços</label>
+            </fieldset>
+          </section>
+
+          <section class="contract-section" aria-labelledby="terms-title">
+            <h2 id="terms-title">Termos do serviço</h2>
+            <div class="contract-fields">
+              <label>
+                Prazo de entrega
+                <input type="date" name="deadline" required>
+              </label>
+              <label>
+                Valor do serviço (R$)
+                <input type="number" name="amount" min="0.01" max="999999999.99" step="0.01" required placeholder="Ex.: 2500,00">
+              </label>
+            </div>
+            <label class="contract-field">
+              Escopo e entregas
+              <textarea name="scope" rows="4" maxlength="3000" required placeholder="Descreva o que será entregue e os critérios combinados."></textarea>
+            </label>
+            <label class="contract-field">
+              Condições de pagamento
+              <textarea name="payment" rows="3" maxlength="1500" required placeholder="Ex.: pagamento após a entrega e aprovação."></textarea>
+            </label>
+          </section>
+
+          <!-- As condições são incorporadas à versão enviada para assinatura. -->
+          <section class="contract-section" aria-labelledby="payment-plan-title">
+            <h2 id="payment-plan-title">Condições comerciais</h2>
+            <p>Combine o calendário antes de enviar o contrato para assinatura.</p>
+            <div data-plan-editor>
+              <label class="contract-field">
+                Forma de pagamento
+                <select data-plan-mode></select>
+              </label>
+              <div class="contract-fields payment-plan-fields">
+                <label data-plan-first>
+                  Data de referência ou primeiro pagamento
+                  <input type="date" data-plan-date>
+                </label>
+                <label data-plan-count hidden>
+                  Quantidade de pagamentos
+                  <input type="number" min="2" max="24" step="1" data-plan-quantity>
+                </label>
+                <label data-plan-entry hidden>
+                  Entrada (%)
+                  <input type="number" min="1" max="99" step="1" data-plan-percent>
+                </label>
+                <label data-plan-term hidden>
+                  Prazo a partir da data de referência
+                  <select data-plan-days>
+                    <option value="30">30 dias</option>
+                    <option value="60">60 dias</option>
+                    <option value="90">90 dias</option>
+                  </select>
+                </label>
+              </div>
+              <div data-plan-stages hidden>
+                <div data-stage-list></div>
+                <button type="button" class="btn btn-secondary" data-add-stage>Adicionar etapa</button>
+              </div>
+              <div class="contract-fields payment-plan-fields">
+                <label>
+                  Tarifa do meio de pagamento (%) · opcional
+                  <input type="number" min="0" max="100" step="0.01" data-plan-tariff>
+                </label>
+                <label>
+                  Quem assume a tarifa
+                  <select data-plan-payer>
+                    <option value="supplier">Prestadora</option>
+                    <option value="client">Contratante</option>
+                  </select>
+                </label>
+              </div>
+              <p class="payment-plan-preview" data-plan-preview aria-live="polite"></p>
+            </div>
+            <label class="contract-field">
+              Critérios de aprovação
+              <textarea name="approvalCriteria" rows="3" maxlength="1500" required
+                placeholder="Como a empresa que contrata vai conferir as entregas?"></textarea>
+            </label>
+            <label class="contract-field">
+              Condições de cancelamento
+              <textarea name="cancellationTerms" rows="3" maxlength="1500" required
+                placeholder="Descreva as condições acordadas pelas empresas."></textarea>
+            </label>
+          </section>
+
+          <section class="contract-section contract-document" aria-labelledby="draft-title">
+            <h2 id="draft-title">Contrato completo</h2>
+            <p data-document-help>Leia e altere o texto antes de enviar. Confira se ele corresponde aos termos acima.</p>
+            <div class="contract-request-note" data-request-note hidden>
+              <strong>Revisão solicitada pela outra empresa</strong>
+              <blockquote data-request-quote></blockquote>
+              <p data-request-comment></p>
+              <details data-request-preview hidden open>
+                <summary>Ver marcações na versão enviada</summary>
+                <div class="contract-reader" data-request-document></div>
+              </details>
+            </div>
+            <div class="contract-draft-actions">
+              <button class="btn btn-secondary" type="button" data-local-draft>Gerar pelo modelo</button>
+              <button class="btn btn-secondary" type="button" data-ai-draft>
+                <span class="generation-spinner" data-button-spinner hidden aria-hidden="true"></span>
+                <span data-ai-label>Gerar contrato com IA</span>
+              </button>
+              <button class="btn btn-secondary" type="button" data-download-pdf>Baixar contrato em PDF</button>
+            </div>
+            <p class="contract-assistant-note" data-assistant-note></p>
+            <div class="contract-review-tools" data-review-tools hidden>
+              <button class="btn btn-secondary" type="button" data-zoom-out aria-label="Diminuir texto">A−</button>
+              <button class="btn btn-secondary" type="button" data-zoom-in aria-label="Aumentar texto">A+</button>
+              <button class="btn btn-secondary" type="button" data-mark-passage
+                aria-pressed="false" aria-expanded="false" aria-controls="contest-panel">✎ Marcar texto</button>
+              <span data-mark-hint>Use Marcar texto se tiver dúvidas ou discordar de algum ponto do contrato.</span>
+            </div>
+            <label class="contract-field" data-document-editor>
+              Texto do contrato
+              <textarea name="text" rows="18" maxlength="30000" required></textarea>
+            </label>
+            <div
+              class="contract-reader"
+              data-contract-reader
+              role="document"
+              tabindex="0"
+              aria-label="Texto do contrato para leitura e marcação"
+              hidden
+            ></div>
+            <p>Este modelo deve passar por revisão jurídica antes de ser usado em um negócio real.</p>
+          </section>
+
+          <section class="contract-section contract-contest" id="contest-panel" data-contest hidden aria-labelledby="contest-title">
+            <h2 id="contest-title">Solicitar revisão</h2>
+            <p>Selecione o trecho que gerou dúvida ou que você gostaria de mudar. Depois, explique sua observação.</p>
+            <div data-selected-passage hidden></div>
+            <label class="contract-field">
+              Motivo da revisão
+              <select data-contest-reason>
+                <option value="Prazo">Prazo</option>
+                <option value="Pagamento">Pagamento</option>
+                <option value="Escopo">Escopo</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </label>
+            <label class="contract-field">
+              Sua observação
+              <textarea data-contest-comment rows="3" maxlength="1000" placeholder="Descreva o ajuste que você sugere."></textarea>
+            </label>
+            <button class="btn btn-secondary" type="button" data-send-contest>Enviar revisão ao bate-papo</button>
+            <p data-contest-status role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="contract-section contract-signatures" id="assinaturas" aria-labelledby="signature-title">
+            <h2 id="signature-title">Assinaturas</h2>
+            <div data-signature-list></div>
+            <div data-signature-controls>
+              <label class="contract-field">
+                Nome de quem assina pela empresa
+                <input name="signerName" maxlength="120" autocomplete="name" placeholder="Nome completo">
+              </label>
+              <fieldset class="signature-options">
+                <legend>Como deseja assinar?</legend>
+                <label><input type="radio" name="signatureMode" value="draw" checked> Desenhar no site</label>
+                <label><input type="radio" name="signatureMode" value="pdf"> Anexar PDF assinado</label>
+              </fieldset>
+              <div data-draw-signature>
+                <div class="signature-pad">
+                  <canvas class="signature-canvas" width="720" height="200" aria-label="Área para desenhar a assinatura"></canvas>
+                  <button
+                    class="pencil-sound-toggle"
+                    type="button"
+                    data-pencil-toggle
+                    aria-label="Som de lápis"
+                    aria-pressed="true"
+                    title="Som de lápis ativado">
+                    <svg class="pencil-sound-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m4 20 4.5-1 10-10-3.5-3.5-10 10L4 20Zm9.5-13 3.5 3.5M18 15a4 4 0 0 1 3 3" />
+                    </svg>
+                    <svg class="pencil-sound-check" viewBox="0 0 12 12" aria-hidden="true">
+                      <path d="m2.5 6 2.3 2.3 4.7-5" />
+                    </svg>
+                  </button>
+                </div>
+                <audio data-pencil-audio preload="auto" src="../assets/pencil-writing.wav"></audio>
+                <button class="signature-clear" type="button" data-clear-signature>Limpar assinatura</button>
+              </div>
+              <div data-upload-signature hidden>
+                <label class="contract-field">
+                  PDF assinado, até 800 KB
+                  <input type="file" name="signedPdf" accept="application/pdf,.pdf">
+                </label>
+                <p>O arquivo fica anexado a esta versão. O site não verifica a assinatura do PDF.</p>
+              </div>
+              <p class="signature-error" data-signature-error role="alert" hidden></p>
+            </div>
+          </section>
+        </div>
+
+        <aside class="contract-summary" aria-labelledby="summary-title">
+          <h2 id="summary-title">Resumo do negócio</h2>
+          <dl>
+            <div><dt>Valor do serviço</dt><dd data-summary-value>R$ 0,00</dd></div>
+            <div><dt data-fee-label>Comissão da plataforma</dt><dd data-summary-fee>R$ 0,00</dd></div>
+            <div><dt data-net-label>Valor recebido pelo serviço</dt><dd data-summary-total>R$ 0,00</dd></div>
+          </dl>
+          <p data-fee-payer></p>
+          <p data-fee-explanation>A empresa que contrata paga o serviço. A comissão é descontada do valor recebido pela empresa que presta o serviço.</p>
+          <p>Nenhum pagamento é processado neste protótipo.</p>
+          <p class="contract-status" data-contract-status role="status"></p>
+          <a class="btn btn-secondary" data-finance-link hidden>Ver painel financeiro</a>
+          <a class="contract-signature-link" href="#assinaturas">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 15 1-4 8-8 3 3-8 8-4 1Zm7-10 3 3" /></svg>
+            Ir à assinatura
+          </a>
+          <label class="contract-consent" data-contract-consent>
+            <input type="checkbox" name="consent">
+            <span data-consent-label>Li e confirmo esta versão.</span>
+          </label>
+          <div class="contract-summary-actions">
+            <button class="btn btn-primary" type="submit" data-submit-contract>Assinar e enviar</button>
+            <button class="btn btn-primary" type="button" data-accept-contract hidden>Assinar contrato</button>
+            <button class="btn btn-secondary" type="button" data-save-draft>Salvar rascunho</button>
+            <button class="btn contract-delete" type="button" data-delete-contract hidden>Apagar contrato de teste</button>
+          </div>
+          <p class="contract-delete-note" data-delete-note hidden>Beta · Remove este contrato e seus cartões do bate-papo.</p>
+        </aside>
+      </form>
+
+      <dialog class="contract-generation" data-generation-dialog aria-labelledby="generation-title">
+        <div class="generation-content">
+          <span class="generation-indicator" aria-hidden="true"></span>
+          <h2 id="generation-title">Preparando o contrato</h2>
+          <p data-generation-message role="status" aria-live="polite">Estamos criando o contrato.</p>
+          <button class="btn btn-secondary" type="button" data-cancel-generation>Cancelar</button>
+        </div>
+      </dialog>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="../index.html">Bate e Volta</a>
+      <small>Transparência e solução entre empresas</small>
+    </footer>
+  </body>
+</html>

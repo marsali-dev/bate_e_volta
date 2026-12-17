@@ -1,0 +1,110 @@
+/* Avisos e consentimento do bate-papo, nos temas claro e escuro. */
+.chat-safety-dialog {
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--navy);
+}
+
+.chat-safety-dialog::backdrop {
+  background: rgba(9, 19, 38, .55);
+}
+
+.chat-safety-dialog-content {
+  padding: 24px;
+}
+
+.chat-safety-dialog-content h2 {
+  margin: 8px 0;
+}
+
+.chat-safety-dialog-content p {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.chat-safety-dialog-actions,
+.chat-safety-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.chat-safety-banner {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-blue);
+}
+
+.chat-safety-banner p {
+  flex: 1 1 220px;
+  margin: 0;
+  color: var(--navy);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.chat-safety-profile {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chat-safety-feedback {
+  margin: 0;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chat-safety-feedback:not(:empty) {
+  padding: 10px 12px;
+  border: 1px solid #c79a22;
+  border-radius: 10px;
+  background: #ffe58a;
+  color: #29220b;
+}
+
+.chat-safety-feedback.is-violation:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-color: #dc2626;
+  background: #fff1f2;
+  color: #991b1b;
+}
+
+.safety-error-face {
+  display: block;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+}
+
+.safety-error-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-theme="dark"] .chat-safety-feedback.is-violation:not(:empty) {
+  background: #3b2028;
+  color: #fecaca;
+}
+
+.chat-safety-feedback:empty,
+.chat-safety-dialog [data-safety-error]:empty,
+.chat-safety-banner [hidden] {
+  display: none !important;
+}
+
+.chat-compose textarea:disabled,
+.chat-compose button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}

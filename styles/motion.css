@@ -1,0 +1,57 @@
+/* Interações curtas; nenhum conteúdo é escondido durante a rolagem. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  .home-action,
+  .case-card,
+  .rank-row,
+  .company-directory-row,
+  .category-tab,
+  .status-tab,
+  .single-search input,
+  .market-search input {
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .sector-card {
+    transition: border-color 140ms ease;
+  }
+
+  .home-action:hover,
+  .case-card:hover,
+  .company-directory-row:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 6px 16px rgba(9, 30, 66, .07);
+  }
+
+  .rank-row:hover {
+    background: var(--surface-hover);
+  }
+
+  .sector-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .single-search input:focus,
+  .market-search input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(0, 82, 204, .12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .home-action,
+  .case-card,
+  .rank-row,
+  .company-directory-row,
+  .sector-card,
+  .category-tab,
+  .status-tab,
+  .single-search input,
+  .market-search input {
+    transition: none !important;
+  }
+}

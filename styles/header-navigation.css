@@ -1,0 +1,82 @@
+/* Atalho direto para conversas, disponível também no celular. */
+.header-chat-link {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--blue);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.header-chat-link:hover,
+.header-chat-link[aria-current="page"] {
+  border-color: var(--blue);
+  background: var(--pale);
+}
+
+.header-chat-link:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.header-chat-link svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* O menu entra com um deslocamento mínimo, sem atrasar a navegação. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-menu[open] .nav-menu-panel {
+    animation: navigation-menu-entry 130ms ease-out;
+  }
+}
+
+@keyframes navigation-menu-entry {
+  from {
+    opacity: .85;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 800px) {
+  .site-header > .header-chat-link {
+    order: 2;
+  }
+
+  .site-header:has(> .header-chat-link) > .mobile-nav-toggle {
+    order: 3;
+  }
+
+  .site-header:has(> .header-chat-link) > .header-actions {
+    order: 4;
+  }
+
+  .site-header:has(> .header-chat-link) > .header-company-search {
+    order: 5;
+  }
+
+  .site-header:has(> .header-chat-link) > .main-nav {
+    order: 6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-chat-link {
+    transition: none;
+  }
+}

@@ -1,0 +1,342 @@
+/* Ilustrações de resolução nas laterais da busca principal. */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  padding: 24px 0 20px;
+}
+
+.hero-illustrations {
+  position: absolute;
+  inset: 0 max(-64px, calc(50% - 50vw + 12px));
+  z-index: -1;
+  pointer-events: none;
+  color: var(--blue);
+  opacity: .55;
+}
+
+.solution-illustration {
+  position: absolute;
+  top: -4px;
+  width: clamp(78px, 10%, 112px);
+  height: auto;
+}
+
+.solution-task {
+  left: 8px;
+}
+
+.solution-chat {
+  right: 8px;
+  color: var(--sky);
+}
+
+.illustration-paper,
+.illustration-badge {
+  fill: var(--pale);
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.illustration-badge {
+  fill: var(--surface);
+}
+
+.illustration-detail,
+.illustration-check {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.illustration-detail {
+  opacity: .7;
+}
+
+.illustration-check {
+  stroke-width: 3;
+}
+
+:root[data-theme="dark"] .hero-illustrations {
+  opacity: .65;
+}
+
+/* A seção cria espaço para acompanhar a rolagem em telas maiores. */
+.home-journey {
+  --journey-progress: 0;
+  margin: 0 0 42px;
+}
+
+.journey-panel {
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+/* Um trecho curto permite acompanhar as etapas sem atrasar a lista seguinte. */
+.journey-ready::after {
+  display: block;
+  height: clamp(64px, 12vh, 108px);
+  content: "";
+}
+
+.journey-ready .journey-panel {
+  position: sticky;
+  top: 88px;
+}
+
+.journey-heading h2 {
+  margin: 5px 0;
+  color: var(--navy);
+  font: 700 clamp(24px, 3vw, 34px)/1.2 var(--head);
+  letter-spacing: -.04em;
+}
+
+.journey-heading p {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.journey-track {
+  position: relative;
+  margin-top: 30px;
+}
+
+/* A linha preenchida indica até onde a pessoa rolou. */
+.journey-line {
+  position: absolute;
+  top: 25px;
+  right: calc((100% - 50px) / 12);
+  left: calc((100% - 50px) / 12);
+  height: 2px;
+  overflow: hidden;
+  background: var(--border);
+}
+
+.journey-line span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--blue);
+  transform: scaleX(var(--journey-progress));
+  transform-origin: left center;
+}
+
+.journey-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-step {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding-bottom: 10px;
+  text-align: center;
+}
+
+/* A área de texto forma um cartão discreto para cada etapa. */
+.journey-step::before {
+  position: absolute;
+  z-index: -1;
+  inset: 64px 0 0;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface-soft);
+  content: "";
+}
+
+.journey-step strong,
+.journey-step p {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.journey-step strong {
+  display: block;
+  margin-top: 9px;
+}
+
+.journey-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.journey-icon svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.journey-step strong {
+  color: var(--navy);
+  font: 700 15px var(--head);
+}
+
+.journey-step p {
+  margin: 5px 0 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.journey-step.is-reached .journey-icon {
+  border-color: var(--blue);
+  background: var(--pale);
+  color: var(--blue);
+}
+
+.journey-step.is-current .journey-icon {
+  box-shadow: 0 0 0 4px var(--surface-highlight);
+}
+
+.journey-step.is-current::before {
+  border-color: var(--blue);
+  background: var(--surface-highlight);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .illustration-check {
+    animation: confirm-solution 500ms ease-out;
+  }
+
+  .journey-icon {
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .journey-step::before {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease;
+  }
+}
+
+@keyframes confirm-solution {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+/* No celular, as etapas seguem o fluxo normal da página. */
+@media (max-width: 760px) {
+  .hero-illustrations,
+  :root[data-theme="dark"] .hero-illustrations {
+    opacity: .3;
+  }
+
+  .solution-illustration {
+    top: 0;
+    width: 48px;
+  }
+
+  .solution-task {
+    left: 0;
+  }
+
+  .solution-chat {
+    right: 0;
+  }
+
+  .journey-ready::after {
+    display: none;
+  }
+
+  .home-journey {
+    margin-bottom: 32px;
+  }
+
+  .journey-ready .journey-panel {
+    position: static;
+  }
+
+  .journey-steps {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .journey-step {
+    min-height: 52px;
+    padding: 5px 0 5px 68px;
+    text-align: left;
+  }
+
+  .journey-step::before {
+    inset: 0 0 0 60px;
+  }
+
+  .journey-step strong,
+  .journey-step p {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .journey-step strong {
+    margin-top: 0;
+  }
+
+  .journey-icon {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+  }
+
+  .journey-line {
+    top: 26px;
+    right: auto;
+    bottom: 26px;
+    left: 25px;
+    width: 2px;
+    height: auto;
+  }
+
+  .journey-line span {
+    height: 100%;
+    transform: scaleY(var(--journey-progress));
+    transform-origin: center top;
+  }
+}
+
+/* Sem animação, todas as etapas continuam disponíveis. */
+@media (prefers-reduced-motion: reduce) {
+  .journey-ready::after {
+    display: none;
+  }
+
+  .journey-ready .journey-panel {
+    position: static;
+  }
+
+  .journey-icon {
+    border-color: var(--blue);
+    background: var(--pale);
+    color: var(--blue);
+  }
+
+  .journey-line span {
+    transform: none;
+  }
+}
