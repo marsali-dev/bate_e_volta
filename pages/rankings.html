@@ -21,12 +21,17 @@
     <link rel="stylesheet" href="../styles/chat.css">
     <!-- Tokens de cor compartilhados entre os temas claro e escuro. -->
     <link rel="stylesheet" href="../styles/theme.css">
+    <!-- Aparência das barras de rolagem. -->
+    <link rel="stylesheet" href="../styles/scrollbars.css">
     <!-- Estilo leve de confirmação visual para cliques. -->
     <link rel="stylesheet" href="../styles/interaction-feedback.css">
     <link rel="stylesheet" href="../styles/proposals.css">
     <script src="../scripts/proposals.js" defer></script>
     <!-- Dados locais da conta usados pelo site. -->
     <script src="../scripts/accounts/store.js" defer></script>
+    <script src="../scripts/reviews/store.js" defer></script>
+    <script src="../scripts/reviews/display.js" defer></script>
+    <script src="../scripts/profiles/demo.js" defer></script>
     <script src="../scripts/app.js" defer>
     </script>
     <script src="../scripts/motion.js" defer></script>
@@ -40,6 +45,17 @@
     <script src="../scripts/interaction-feedback.js" defer></script>
     <link rel="stylesheet" href="../styles/header-navigation.css">
     <script src="../scripts/header-navigation.js" defer></script>
+    <link rel="stylesheet" href="../styles/service-reviews.css">
+    <script src="../scripts/reviews/ui.js" defer></script>
+    <link rel="stylesheet" href="../styles/profiles.css">
+    <script src="../scripts/profiles/core.js" defer></script>
+    <script src="../scripts/profiles/store.js" defer></script>
+    <script src="../scripts/profiles/links.js" defer></script>
+    <script src="../scripts/profiles/header.js" defer></script>
+    <script src="../scripts/profiles/insights.js" defer></script>
+    <script src="../scripts/profiles/recommendations.js" defer></script>
+    <script src="../scripts/profiles/compare.js" defer></script>
+    <script src="../scripts/profiles/opportunities-ui.js" defer></script>
   </head>
   <body data-page="rankings">
     <header class="site-header">
@@ -198,6 +214,20 @@
           </p>
           <ol class="ranking-list" data-most-ranking>
           </ol>
+        </article>
+      </div>
+      <div class="ranking-grid review-ranking-grid">
+        <article class="content-card">
+          <span class="eyebrow">AVALIAÇÕES RECEBIDAS</span>
+          <h2>Empresas mais bem avaliadas</h2>
+          <p class="form-intro">Média das notas de 0 a 5 registradas nos serviços.</p>
+          <ol class="review-ranking-list" data-review-rank-best></ol>
+        </article>
+        <article class="content-card">
+          <span class="eyebrow">AVALIAÇÕES RECEBIDAS</span>
+          <h2>Empresas com menores notas</h2>
+          <p class="form-intro">Média das notas de 0 a 5 registradas nos serviços.</p>
+          <ol class="review-ranking-list" data-review-rank-worst></ol>
         </article>
       </div>
       <p class="data-note">

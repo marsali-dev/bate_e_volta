@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
     metrics.replaceChildren();
     [
       ["Valor contratado", totals.total],
-      ["Pago na simulação", totals.paid],
+      ["Pago pela contratante na simulação", totals.paidByClient],
       ["Saldo pendente", totals.pending],
       ["Comissão prevista", totals.plannedCommission],
       ["Valor previsto após a comissão", totals.plannedNet],
@@ -137,13 +137,13 @@ document.addEventListener("DOMContentLoaded", () => {
       metrics.append(card);
     });
     find("[data-fee-detail]").textContent =
-      "Comissão na simulação: " + calc.money(totals.commission)
-      + " · Tarifa prevista: " + calc.money(totals.plannedMethod)
+      "Comissão Bate e Volta na simulação: " + calc.money(totals.commission)
+      + " · Tarifa prevista do gateway: " + calc.money(totals.plannedMethod)
       + " (" + (saved.state.methodFeePayer === "supplier" ? "prestadora" : "contratante") + ")"
       + " · Total previsto para a empresa que contrata: "
       + calc.money(totals.total + (saved.state.methodFeePayer === "client" ? totals.plannedMethod : 0))
-      + " · Tarifa simulada acumulada: " + calc.money(totals.methodFee)
-      + " · Devolvido: " + calc.money(totals.refunded)
+      + " · Tarifa do gateway acumulada: " + calc.money(totals.methodFee)
+      + " · Devolvido: " + calc.money(totals.refundedToClient)
       + " · Valor aguardando repasse: " + calc.money(totals.held) + ".";
     find("[data-service-status]").textContent = status.serviceLabel(saved.state);
     find("[data-plan-description]").textContent =
@@ -168,6 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
         heading,
         element("p", "", "Valor " + calc.money(item.amount)
           + " · Comissão " + calc.money(fees.commission)
+          + " · Tarifa " + calc.money(fees.method)
           + " · Líquido previsto " + calc.money(fees.net)),
       );
       const controls = element("div", "payment-actions");

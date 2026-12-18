@@ -3705,7 +3705,6 @@ dialog::backdrop {
   overflow-x: auto;
   margin: 0 0 15px;
   border-bottom: 1px solid var(--border);
-  scrollbar-width: thin
 }
 
 .home-category-tab {

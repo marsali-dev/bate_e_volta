@@ -251,6 +251,22 @@
   font-weight: 600;
 }
 
+/* Acesso demonstrativo separado do envio do formulário. */
+.account-demo-access {
+  display: grid;
+  gap: 5px;
+  margin-top: 14px;
+}
+
+.account-demo-access .btn {
+  width: 100%;
+}
+
+.account-demo-access small {
+  color: var(--text-muted);
+  text-align: center;
+}
+
 .account-note {
   margin: 13px 0 0;
   color: var(--text-muted);

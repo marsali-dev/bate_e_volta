@@ -85,6 +85,20 @@
       Boolean(contract.signatures?.publicador && contract.signatures?.proponente);
   }
 
+  /* Regra da plataforma: exige assinatura e quitação integral na simulação. */
+  function canShareContacts(contract, payment) {
+    const state = payment?.state;
+    return Boolean(isSigned(contract) && state && !state.cancelled && !state.dispute &&
+      Array.isArray(state.items) && state.items.length &&
+      state.items.every((item) => item.amount > 0 && item.paid - item.refunded >= item.amount));
+  }
+
+  function contractPayment(caseId, contract) {
+    if (!contract?.instanceId || !root.PaymentStore) return null;
+    const key = caseId + ":" + contract.instanceId + ":" + contract.revision;
+    return root.PaymentStore.get(key);
+  }
+
   function activeBan(entry, now = Date.now()) {
     return Boolean(entry?.permanent || (entry?.until && entry.until > now));
   }
@@ -110,7 +124,8 @@
   }
 
   const api = {
-    storageKey, containsContact, companyKey, isSigned, activeBan, registerViolation, read, write,
+    storageKey, containsContact, companyKey, isSigned, canShareContacts, contractPayment,
+    activeBan, registerViolation, read, write,
   };
   root.ChatSafety = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

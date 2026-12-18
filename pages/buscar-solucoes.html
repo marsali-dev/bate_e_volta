@@ -21,12 +21,19 @@
     <link rel="stylesheet" href="../styles/chat.css">
     <!-- Tokens de cor compartilhados entre os temas claro e escuro. -->
     <link rel="stylesheet" href="../styles/theme.css">
+    <!-- Aparência das barras de rolagem. -->
+    <link rel="stylesheet" href="../styles/scrollbars.css">
     <!-- Estilo leve de confirmação visual para cliques. -->
     <link rel="stylesheet" href="../styles/interaction-feedback.css">
     <link rel="stylesheet" href="../styles/proposals.css">
+    <link rel="stylesheet" href="../styles/case-expansion.css">
     <script src="../scripts/proposals.js" defer></script>
     <!-- Dados locais da conta usados pelo site. -->
     <script src="../scripts/accounts/store.js" defer></script>
+    <script src="../scripts/case-expansion.js" defer></script>
+    <script src="../scripts/reviews/store.js" defer></script>
+    <script src="../scripts/reviews/display.js" defer></script>
+    <script src="../scripts/profiles/demo.js" defer></script>
     <script src="../scripts/app.js" defer>
     </script>
     <script src="../scripts/motion.js" defer></script>
@@ -40,6 +47,17 @@
     <script src="../scripts/interaction-feedback.js" defer></script>
     <link rel="stylesheet" href="../styles/header-navigation.css">
     <script src="../scripts/header-navigation.js" defer></script>
+    <link rel="stylesheet" href="../styles/service-reviews.css">
+    <script src="../scripts/reviews/ui.js" defer></script>
+    <link rel="stylesheet" href="../styles/profiles.css">
+    <script src="../scripts/profiles/core.js" defer></script>
+    <script src="../scripts/profiles/store.js" defer></script>
+    <script src="../scripts/profiles/links.js" defer></script>
+    <script src="../scripts/profiles/header.js" defer></script>
+    <script src="../scripts/profiles/insights.js" defer></script>
+    <script src="../scripts/profiles/recommendations.js" defer></script>
+    <script src="../scripts/profiles/compare.js" defer></script>
+    <script src="../scripts/profiles/opportunities-ui.js" defer></script>
   </head>
   <body data-page="market">
     <header class="site-header">
@@ -172,6 +190,20 @@
           </p>
         </div>
       </div>
+      <!-- Sugestões opcionais; a pesquisa manual permanece abaixo. -->
+      <section id="oportunidades" class="profile-opportunities" data-opportunities>
+        <h2>Oportunidades para sua empresa</h2>
+        <p data-opportunity-hint></p>
+        <a class="profile-link" data-opportunity-settings>Configurar interesses</a>
+        <form hidden>
+          <label>Categoria<select name="category"></select></label>
+          <label>Região<input name="region" placeholder="Cidade ou estado"></label>
+          <label>Status<select name="status"><option value="">Todos</option>
+            <option value="open">Em aberto</option><option value="progress">Em resolução</option>
+          </select></label>
+        </form>
+        <div data-opportunity-list></div>
+      </section>
       <form id="marketSearchForm" class="market-search">
         <label class="sr-only" for="marketQuery">
           Busque por problema,
@@ -220,6 +252,9 @@
           <button type="button" class="category-tab"
           data-category="Financeiro">
             Financeiro
+          </button>
+          <button type="button" class="category-tab" data-category="Marketing e vendas">
+            Marketing e vendas
           </button>
           <button type="button" class="category-tab"
           data-category="Outro">
@@ -328,6 +363,9 @@
               Operações
             </option>
             <option>
+              Marketing e vendas
+            </option>
+            <option>
               Outro
             </option>
           </select>
@@ -342,6 +380,11 @@
           <textarea id="supplierProposal" name="proposal"
           required minlength="15" maxlength="600" rows="4"
           placeholder="Explique o serviço oferecido e os próximos passos."></textarea>
+          <!-- Condições opcionais para comparar propostas antes do contrato. -->
+          <label for="supplierAmount">Valor proposto (opcional)</label>
+          <input id="supplierAmount" name="amount" type="number" min="0" step="0.01" placeholder="Ex.: 2000,00">
+          <label for="supplierDeadline">Prazo proposto (opcional)</label>
+          <input id="supplierDeadline" name="deadline" type="date">
           <div class="supplier-logo-field">
             <input id="supplierLogo" name="logo"
             class="file-input supplier-logo-input" type="file"

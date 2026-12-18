@@ -1,0 +1,132 @@
+/* Cartões de problemas e propostas mantêm a mesma altura na lista. */
+.case-card[data-case-compact] {
+  --case-height: 380px;
+  position: relative;
+  box-sizing: border-box;
+  height: var(--case-height);
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  padding-bottom: 44px;
+}
+
+.case-card[data-case-compact] .case-main,
+.case-card[data-case-compact] .case-response {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.case-card[data-case-compact] .case-response {
+  margin: 0;
+}
+
+.case-card[data-case-compact] .case-offer {
+  justify-content: flex-start;
+}
+
+.case-card[data-case-compact] .case-main > *,
+.case-card[data-case-compact] .case-response > * {
+  flex-shrink: 0;
+}
+
+.case-card[data-case-compact]:not(.is-expanded) .company-name,
+.case-card[data-case-compact]:not(.is-expanded) .response-company strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-card[data-case-compact].is-expanded .company-name,
+.case-card[data-case-compact].is-expanded .response-company strong {
+  overflow-wrap: anywhere;
+}
+
+/* O texto completo volta a aparecer quando o cartão é aberto. */
+.case-card[data-case-compact]:not(.is-expanded) .case-main h3,
+.case-card[data-case-compact]:not(.is-expanded) .case-description,
+.case-card[data-case-compact]:not(.is-expanded) .case-response p {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.case-card[data-case-compact]:not(.is-expanded) .proposal-row p {
+  -webkit-line-clamp: 2;
+}
+
+.case-card[data-case-compact].is-expanded {
+  height: auto;
+  min-height: var(--case-height);
+  grid-template-rows: auto;
+}
+
+.case-card[data-case-compact].is-expanded .case-main,
+.case-card[data-case-compact].is-expanded .case-response {
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.case-expand-button {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  min-height: 32px;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.case-expand-button:hover {
+  background: var(--surface-highlight);
+}
+
+.case-expand-button[hidden] {
+  display: none;
+}
+
+.case-text-expand {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.case-text-expand[hidden] {
+  display: none;
+}
+
+/* Na página inicial e no celular, as duas partes ficam empilhadas. */
+.home-recent .case-card[data-case-compact] {
+  --case-height: 500px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.home-recent .case-card[data-case-compact].is-expanded {
+  grid-template-rows: auto;
+}
+
+@media (max-width: 680px) {
+  .case-card[data-case-compact] {
+    --case-height: 600px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+
+  .case-card[data-case-compact].is-expanded {
+    grid-template-rows: auto;
+  }
+}

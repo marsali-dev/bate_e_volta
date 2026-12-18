@@ -94,7 +94,14 @@ const SEED = [
     verified: true,
     responseTime: "1 dia",
     resolution: "A equipe revisou as permissões do sistema e restabeleceu o acesso de todos os responsáveis.",
-    resolvedBy: "Conecta TI"
+    resolvedBy: "Conecta TI",
+    offer: { supplier: "Conecta TI", service: "Tecnologia", proposal: "Revisão de permissões." },
+    completion: { offerId: "legacy", completedAt: "2026-12-13T12:00:00Z", reviews: {
+      publicador: { rating: 5, reviewer: "Arco Facilities", recipient: "Conecta TI",
+        comment: "A equipe restabeleceu os acessos dentro do prazo.", createdAt: "2026-12-13T12:00:00Z" },
+      proponente: { rating: 4, reviewer: "Conecta TI", recipient: "Arco Facilities",
+        comment: "A comunicação foi clara durante a revisão.", createdAt: "2026-12-13T13:00:00Z" },
+    } }
   },
   {
     id: "s7",
@@ -116,7 +123,14 @@ const SEED = [
     status: "resolved",
     date: "2026-12-10T16:00:00",
     verified: true,
-    responseTime: "2 dias"
+    responseTime: "2 dias",
+    offer: { supplier: "Oficina Gráfica Norte", service: "Fornecedores", proposal: "Reimpressão do lote." },
+    completion: { offerId: "legacy", completedAt: "2026-12-12T12:00:00Z", reviews: {
+      publicador: { rating: 3, reviewer: "Brava Embalagens", recipient: "Oficina Gráfica Norte",
+        comment: "O lote foi corrigido, com espaço para melhorar o prazo.", createdAt: "2026-12-12T12:00:00Z" },
+      proponente: { rating: 4, reviewer: "Oficina Gráfica Norte", recipient: "Brava Embalagens",
+        comment: "As especificações foram enviadas com clareza.", createdAt: "2026-12-12T13:00:00Z" },
+    } }
   },
   {
     id: "s9",
@@ -150,7 +164,7 @@ const SEED = [
     status: "open",
     date: "2026-12-08T16:40:00",
     verified: true
-  }];
+  }].concat(window.ProfileDemo?.publications || []);
 const BEST = [["Vértice Equipamentos",
   "9,6",
   "98% resolvidos"],
@@ -202,19 +216,17 @@ function loadCases() {
       ({
         ...x
       })),
-    ...saved.filter(x => !x.deleted)]
+    ...saved.filter(x => !x.deleted)].map(item => ServiceReviews.restoreLegacy(item))
   }
   catch (e) {
-    return SEED.map(x =>
-    ({
-      ...x
-    }))
+    return SEED.map(x => ServiceReviews.restoreLegacy({ ...x }))
   }
 }
 function saveCases() {
   try {
     const tombstones = [...deletedPublicationIds].map(id => ({ id, deleted: true }));
     localStorage.setItem(STORE, JSON.stringify([...cases, ...tombstones]));
+    document.dispatchEvent(new CustomEvent("batevolta:cases-updated"));
     return true;
   }
   catch (e) {
@@ -288,11 +300,12 @@ function statusLabel(state) {
   return state === "progress" ? "Em resolução" : state === "resolved" ? "Resolvido" : "Não resolvido"
 }
 function logoHtml(value,
-  name) {
+  name, cnpj) {
   const src = value ||
     DEMO_LOGOS[name] ||
     "";
-  return '<span class="company-logo">' + (src ? '<img src="' + esc(src) + '" alt="Logo de ' + esc(name) + '">' : esc(initials(name))) + '</span>'
+  const markup = '<span class="company-logo">' + (src ? '<img loading="lazy" decoding="async" src="' + esc(src) + '" alt="Logo de ' + esc(name) + '">' : esc(initials(name))) + '</span>';
+  return window.ProfileLinks ? ProfileLinks.logo(name, cnpj, markup) : markup
 }
 function statusHtml(state) {
   return '<span class="status"><span class="status-icon">' + statusSvg(state) + '</span><span>' + statusLabel(state) + '</span></span>'
@@ -316,8 +329,8 @@ function proposalsHtml(publication, currentPage) {
     ) : "";
 
     return '<li class="proposal-row"><div class="response-company">' +
-      logoHtml(logo, offer.supplier) +
-      '<span><strong>' + esc(offer.supplier) + '</strong><small>' +
+      logoHtml(logo, offer.supplier, offer.cnpj) +
+      '<span><strong>' + ProfileLinks.link(offer.supplier, offer.cnpj) + '</strong><small>' +
       esc(offer.service || "Empresa parceira") + '</small></span></div>' +
       '<p>' + esc(offer.proposal) + '</p>' +
       (accepted && currentPage !== "mine" ? '<span class="proposal-accepted">✓ Aceita</span>' : "") +
@@ -326,7 +339,8 @@ function proposalsHtml(publication, currentPage) {
 
   return '<aside class="case-response case-offer"><span class="response-label">EMPRESAS QUE OFERECERAM O SERVIÇO</span>' +
     '<p class="proposal-count">' + offers.length + ' de ' + ProposalStore.limit + ' propostas</p>' +
-    '<ul class="proposal-list">' + rows + '</ul></aside>';
+    '<ul class="proposal-list">' + rows + '</ul>' +
+    (offers.length > 1 ? '<button class="proposal-chat" type="button" data-compare-proposals="' + esc(publication.id) + '">Comparar propostas</button>' : "") + '</aside>';
 }
 
 function caseHtml(item,
@@ -364,8 +378,8 @@ function caseHtml(item,
   }
   return '<article class="case-card" id="publication-' + esc(item.id) + '"><div class="case-main"><div class="case-head">'
     + logoHtml(item.logo,
-      item.company)
-    + '<span class="company-name">' + esc(item.company) + '</span>'
+      item.company, item.cnpj)
+    + ProfileLinks.link(item.company, item.cnpj, item.company, "company-name profile-link")
     + (item.verified ? '<span class="verified">✓ Verificada</span>' : "")
     + '<time class="case-date">' + esc(item.when ||
       formatDate(item.date)) + '</time></div>'
@@ -373,7 +387,8 @@ function caseHtml(item,
     + '<div class="case-meta"><span class="chip">' + esc(item.category) + '</span>'
     + (item.sector ? '<span class="chip sector-chip">' + esc(item.sector) + '</span>' : "")
     + (item.region ? '<span class="chip region">⌖ ' + esc(item.region) + '</span>' : "")
-    + statusHtml(item.status) + '</div><div class="case-actions"><small>Publicado em '
+    + statusHtml(item.status) + '</div>' + (window.ReviewDisplay?.summary(item) || "") +
+    '<div class="case-actions"><small>Publicado em '
     + formatDate(item.date) + (item.responseTime ? ' · resolvido em ' + esc(item.responseTime) : "")
     + '</small>' + (action ? '<div class="case-action-buttons">' + action + '</div>' : "")
     + '</div></div>' + response + '</article>';
@@ -933,8 +948,9 @@ function initMine() {
 function renderMine() {
   const host = document.querySelector("[data-my-cases]");
   if (!host) return;
+  const account = window.BateVoltaAccount?.current();
   const list = cases.filter(x =>
-    x.mine &&
+    (account ? ServiceReviews.sameCompany(account, x.company, x.cnpj) : x.mine) &&
     (mineFilter === "all" ||
       x.status === mineFilter)).sort((a,
         b) =>
@@ -1013,6 +1029,8 @@ function initOffer() {
           service: String(values.get("service")),
           region: String(values.get("region")).trim(),
           proposal: String(values.get("proposal")).trim(),
+          valueCents: values.get("amount") ? Math.round(Number(values.get("amount")) * 100) : null,
+          deadline: String(values.get("deadline") || ""),
           logo: image,
           sentAt: new Date().toISOString()
         };
@@ -1119,7 +1137,7 @@ function companyDirectoryRow(item) {
     "Diversas áreas",
     rating = item.score ? '<span class="directory-score"><strong>' + esc(item.score) + '</strong><small>nota</small></span>' : '<span class="directory-score directory-score-muted"><strong>' + item.problemCount + '</strong><small>problemas</small></span>';
   return '<article class="company-directory-row"><div class="company-directory-identity">' + logoHtml(item.logo,
-    item.name) + '<div><strong>' + esc(item.name) + '</strong>' + (item.verified ? '<span class="verified">✓ Verificada</span>' : '') + '<small>' + esc(categoryText) + '</small></div></div><div class="company-directory-metrics"><span><strong>' + item.problemCount + '</strong><small>problemas</small></span><span><strong>' + item.resolvedCount + '</strong><small>resolvidos</small></span></div>' + rating + '<a class="company-directory-link" href="' + pageUrl("buscar-solucoes.html", { empresa: item.name }) + '">Ver desafios <span aria-hidden="true">→</span></a></article>'
+    item.name) + '<div><strong>' + ProfileLinks.link(item.name) + '</strong>' + (item.verified ? '<span class="verified">✓ Verificada</span>' : '') + '<small>' + esc(categoryText) + '</small></div></div><div class="company-directory-metrics"><span><strong>' + item.problemCount + '</strong><small>problemas</small></span><span><strong>' + item.resolvedCount + '</strong><small>resolvidos</small></span></div>' + rating + '<a class="company-directory-link" href="' + pageUrl("buscar-solucoes.html", { empresa: item.name }) + '">Ver desafios <span aria-hidden="true">→</span></a></article>'
 }
 function initCompanies() {
   if (document.body.dataset.page !== "companies") return;
@@ -1167,18 +1185,48 @@ function renderCompanies() {
   document.querySelector("[data-company-empty]").hidden = found.length > 0
 }
 function initResolve() {
-  document.addEventListener("click",
-    e => {
-      const button = e.target.closest("[data-resolve]");
-      if (!button) return;
-      const record = cases.find(x =>
-        x.id === button.dataset.resolve);
-      record.status = "resolved";
-      record.responseTime = "agora";
-      saveCases();
-      renderMine();
-      notify("Problema marcado como Resolvido.")
-    })
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-resolve]");
+    if (button) window.ServiceReviewsUi?.openCompletion(button.dataset.resolve);
+  });
+}
+
+// Conclusão e avaliações são salvas juntas no registro local da publicação.
+function saveServiceReview(publicationId, role, input, offerId = null) {
+  const latest = loadCases();
+  const record = latest.find(item => item.id === publicationId);
+  if (!record) throw new Error("Publicação não encontrada.");
+  const account = window.BateVoltaAccount?.current();
+  const updated = { ...record };
+  if (offerId !== null) {
+    if (account && !ServiceReviews.sameCompany(account, record.company, record.cnpj)) {
+      throw new Error("Somente a empresa que publicou pode concluir este serviço.");
+    }
+    updated.completion = ServiceReviews.complete(record, offerId, input);
+    const offer = ServiceReviews.selectedOffer(record, offerId);
+    updated.status = "resolved";
+    updated.resolvedBy = offer.supplier;
+    updated.responseTime = "agora";
+    updated.resolution = String(input.summary || "").trim() || "Serviço concluído com " + offer.supplier + ".";
+  }
+  else {
+    if (!ServiceReviews.pending([record], role, account).length) {
+      throw new Error("Esta avaliação não está pendente para sua empresa.");
+    }
+    const review = ServiceReviews.addReview(record, role, input);
+    updated.completion = { ...record.completion,
+      reviews: { ...record.completion.reviews, [role]: review } };
+  }
+  cases = latest.map(item => item.id === publicationId ? updated : item);
+  if (!saveCases()) {
+    cases = latest;
+    throw new Error("Não foi possível salvar a avaliação neste navegador.");
+  }
+  renderMarket();
+  renderMine();
+  renderHomeCases("all");
+  document.dispatchEvent(new CustomEvent("batevolta:reviews-updated"));
+  return updated;
 }
 function notify(message) {
   const toast = document.querySelector(".toast");
@@ -1193,6 +1241,10 @@ function notify(message) {
 
 window.BateVoltaData = {
   getCases: () => cases,
+  getDemoCompanies: () => [...BEST, ...MOST].map(row => ({
+    name: row[0], logo: DEMO_LOGOS[row[0]] || "",
+  })),
+  saveServiceReview,
   getChatRecords: () => ProposalStore.conversations(cases),
   getCase: (id) => ProposalStore.conversations(cases).find((record) => record.id === id) ||
     cases.find((record) => record.id === id),

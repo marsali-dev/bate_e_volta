@@ -8,6 +8,7 @@
   const intro = document.getElementById("account-intro");
   const error = document.querySelector(".account-error");
   const overview = document.querySelector(".account-overview");
+  const demoAccess = document.querySelector("[data-demo-access]");
   const tabs = document.querySelector(".account-tabs");
   const modeButtons = document.querySelectorAll("[data-account-mode]");
   const security = window.BateVoltaAccountSecurity.initialize(form);
@@ -21,6 +22,7 @@
     tabs.hidden = false;
     form.hidden = false;
     overview.hidden = true;
+    demoAccess.hidden = false;
     document.querySelectorAll("[data-signup-fields]").forEach(group => {
       group.hidden = !isSignup;
       group.querySelectorAll("input").forEach(input => {
@@ -47,6 +49,7 @@
     tabs.hidden = true;
     form.hidden = true;
     overview.hidden = false;
+    demoAccess.hidden = true;
     title.textContent = "Minha conta";
     intro.textContent = "Dados da empresa neste navegador.";
     document.querySelector("[data-current-name]").textContent = account.name;
@@ -91,6 +94,18 @@
     setMode("entrar");
   });
 
+  /* A sessão de teste não exige e-mail, senha ou criação de conta. */
+  document.querySelector("[data-start-demo]").addEventListener("click", () => {
+    try {
+      store.startDemo();
+      location.href = "central-empresa.html";
+    }
+    catch {
+      error.textContent = "Não foi possível abrir a sessão de teste neste navegador.";
+      error.hidden = false;
+    }
+  });
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const submit = form.querySelector('[type="submit"]');
@@ -107,10 +122,15 @@
           name: data.get("name"), cnpj: data.get("cnpj"),
           email: data.get("email"), password: data.get("password"), logo
         });
-        location.href = "reclamacoes.html";
+        const destination = new URLSearchParams(location.search).get("destino");
+        location.href = destination === "central" ? "central-empresa.html" : "reclamacoes.html";
       } else {
         await store.login(data.get("email"), data.get("password"));
-        location.href = "../index.html";
+        // Aceita somente destinos internos conhecidos após o login.
+        const destination = new URLSearchParams(location.search).get("destino");
+        location.href = destination === "central"
+          ? "central-empresa.html"
+          : "../index.html";
       }
     } catch (cause) {
       error.textContent = cause.message || "Não foi possível acessar a conta.";

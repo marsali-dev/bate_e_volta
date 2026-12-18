@@ -9,6 +9,11 @@
   const THEME_STORAGE_KEY = "bate-volta-theme-v2";
   const VALID_THEMES = ["light", "dark"];
   const rootElement = document.documentElement;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let requestedTheme;
+  let transitionRunning = false;
+  let skipActiveTransition = null;
+  let requestedButton = null;
 
   /* Lê a preferência salva sem quebrar se o navegador bloquear o localStorage. */
   function readSavedTheme() {
@@ -65,16 +70,120 @@
     updateThemeButtons(nextTheme);
   }
 
+  /* Calcula o raio até o canto mais distante da área visível. */
+  function setTransitionOrigin(button) {
+    const bounds = button.getBoundingClientRect();
+    const x = Math.max(0, Math.min(window.innerWidth, bounds.left + bounds.width / 2));
+    const y = Math.max(0, Math.min(window.innerHeight, bounds.top + bounds.height / 2));
+    const radius = Math.ceil(Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    )) + 2;
+
+    rootElement.style.setProperty("--theme-origin-x", x + "px");
+    rootElement.style.setProperty("--theme-origin-y", y + "px");
+    rootElement.style.setProperty("--theme-radius", radius + "px");
+  }
+
+  /* Alternativa local para navegadores sem View Transitions. */
+  function fallbackTransition(theme, commit) {
+    return new Promise((resolve) => {
+      const layer = document.createElement("div");
+      layer.className = "theme-wipe";
+      layer.dataset.themeTarget = theme;
+      layer.setAttribute("aria-hidden", "true");
+      let finished = false;
+      let timer;
+
+      function finish() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        commit();
+        layer.remove();
+        resolve();
+      }
+
+      skipActiveTransition = finish;
+      layer.addEventListener("animationend", finish, { once: true });
+      document.body.append(layer);
+      // Garante a limpeza se a animação for interrompida pelo navegador.
+      timer = setTimeout(finish, 650);
+    });
+  }
+
+  /* A captura do novo tema é revelada a partir do botão. */
+  async function animateTheme(theme, button) {
+    const commit = () => {
+      if (requestedTheme === theme) applyTheme(theme, true);
+    };
+    if (reducedMotion.matches || !document.body ||
+        !window.CSS?.supports("clip-path", "circle(1px at 1px 1px)")) {
+      commit();
+      return;
+    }
+
+    setTransitionOrigin(button);
+    if (typeof document.startViewTransition !== "function" ||
+        !window.CSS?.supports("selector(::view-transition-new(root))")) {
+      await fallbackTransition(theme, commit);
+      return;
+    }
+
+    rootElement.classList.add("theme-transition-active");
+    try {
+      const transition = document.startViewTransition(commit);
+      skipActiveTransition = () => transition.skipTransition();
+      // Uma transição interrompida rejeita ready normalmente.
+      transition.ready.catch(() => {});
+      await transition.finished;
+    } catch {
+      rootElement.classList.remove("theme-transition-active");
+      await fallbackTransition(theme, commit);
+    } finally {
+      rootElement.classList.remove("theme-transition-active");
+    }
+  }
+
+  /* Mantém no máximo uma animação e conserva a última intenção de clique. */
+  async function runRequestedTheme() {
+    if (transitionRunning || requestedTheme === rootElement.dataset.theme) return;
+    transitionRunning = true;
+    try {
+      await animateTheme(requestedTheme, requestedButton);
+    } finally {
+      skipActiveTransition = null;
+      transitionRunning = false;
+      if (requestedTheme !== rootElement.dataset.theme) runRequestedTheme();
+    }
+  }
+
+  function requestThemeChange(button) {
+    requestedButton = button;
+    requestedTheme = requestedTheme === "dark" ? "light" : "dark";
+    if (transitionRunning) skipActiveTransition?.();
+    else runRequestedTheme();
+  }
+
+  /* Separa apenas os ícones para que o fundo do botão acompanhe o círculo. */
+  function prepareThemeIcon(button) {
+    const icons = [...button.querySelectorAll("svg[data-theme-icon]")];
+    if (!icons.length || button.querySelector(".theme-icon-wrap")) return;
+    const wrapper = document.createElement("span");
+    wrapper.className = "theme-icon-wrap";
+    wrapper.setAttribute("aria-hidden", "true");
+    icons[0].before(wrapper);
+    wrapper.append(...icons);
+  }
+
   /* Conecta cada botão do cabeçalho ao alternador de tema. */
   function connectThemeButtons() {
     const buttons = document.querySelectorAll("[data-theme-toggle]");
 
     buttons.forEach((button) => {
+      prepareThemeIcon(button);
       button.addEventListener("click", () => {
-        const currentTheme = rootElement.dataset.theme || "light";
-        const nextTheme = currentTheme === "dark" ? "light" : "dark";
-
-        applyTheme(nextTheme, true);
+        requestThemeChange(button);
       });
     });
 
@@ -89,11 +198,14 @@
       ? event.newValue
       : "light";
 
+    requestedTheme = theme;
+    skipActiveTransition?.();
     applyTheme(theme);
   }
 
   /* Mantém o tema claro como padrão, sem ativá-lo pela configuração do sistema. */
   const initialTheme = readSavedTheme() || "light";
+  requestedTheme = initialTheme;
   applyTheme(initialTheme);
 
   if (document.readyState === "loading") {

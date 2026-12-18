@@ -101,7 +101,8 @@ function ensureConversation(record) {
         senderName: supplier,
         text: proposal,
         sentAt,
-        readBy: ["proponente"],
+        // Uma conversa criada para um serviço já concluído não gera aviso antigo.
+        readBy: record.status === "resolved" ? ["publicador", "proponente"] : ["proponente"],
       },
     ],
   };
@@ -121,10 +122,12 @@ function getUnreadCount(conversation, role) {
 function getPeer(record) {
   return activeRole === "publicador"
     ? {
+      cnpj: record.offer.cnpj,
       name: record.offer.supplier || "Empresa proponente",
       logo: record.offer.logo || "",
     }
     : {
+      cnpj: record.cnpj,
       name: record.company || "Empresa que publicou",
       logo: record.logo || "",
     };
@@ -134,6 +137,8 @@ function renderInbox(records) {
   const host = document.querySelector("[data-chat-list]");
   if (!host) return;
 
+  // Atualizações da lista não devem tirar a pessoa da posição de leitura.
+  const previousScrollTop = host.scrollTop;
   host.replaceChildren();
 
   if (!records.length) {
@@ -197,8 +202,17 @@ function renderInbox(records) {
       button.append(badge);
     }
 
-    host.append(button);
+    // O atalho sobre o avatar abre o perfil sem selecionar outra conversa.
+    const row = document.createElement("div");
+    row.className = "chat-profile-row";
+    const profileLink = document.createElement("a");
+    profileLink.className = "chat-profile-avatar-link";
+    profileLink.href = window.ProfileLinks.url(peer.name, peer.cnpj);
+    profileLink.setAttribute("aria-label", "Ver perfil de " + peer.name);
+    row.append(button, profileLink);
+    host.append(row);
   });
+  host.scrollTop = previousScrollTop;
 }
 
 function formatMessageTime(value) {
@@ -353,7 +367,7 @@ function animateThreadChange(host, key) {
   }
 }
 
-function renderActiveConversation(records) {
+function renderActiveConversation(records, scrollToLatest = false) {
   const emptyState = document.querySelector("[data-chat-empty]");
   const activeView = document.querySelector("[data-chat-active]");
   const record = records.find((item) => item.id === activeConversationId);
@@ -378,8 +392,9 @@ function renderActiveConversation(records) {
   emptyState.hidden = true;
   activeView.hidden = false;
   document.querySelector("[data-chat-title]").textContent = record.title;
-  document.querySelector("[data-chat-subtitle]").textContent =
-    record.company + " · " + record.offer.supplier;
+  const subtitle = document.querySelector("[data-chat-subtitle]");
+  subtitle.innerHTML = window.ProfileLinks.link(record.company, record.cnpj) + " · " +
+    window.ProfileLinks.link(record.offer.supplier, record.offer.cnpj);
   document.querySelector("[data-chat-role-label]").textContent =
     activeRole === "publicador"
       ? "Respondendo como " + record.company
@@ -398,9 +413,10 @@ function renderActiveConversation(records) {
     const waitingForPublisher = !contract && activeRole === "proponente";
     contractLink.hidden = waitingForPublisher;
     if (waitingForPublisher) contractLink.removeAttribute("href");
-    contractLink.textContent = contract
+    const contractLabel = contractLink.querySelector("[data-contract-label]");
+    contractLabel.textContent = contract
       ? "Abrir contrato"
-      : "Fechar negócio e formar contrato";
+      : "Formar contrato e fechar negócio";
     contractStatus.textContent = contract
       ? window.ContractStore.statusLabel(contract)
       : waitingForPublisher
@@ -409,14 +425,20 @@ function renderActiveConversation(records) {
   }
 
   const host = document.querySelector("[data-chat-messages]");
+  // Só acompanha novas mensagens se a pessoa já estava perto do fim.
+  const sameThread = lastThreadKey === activeRole + ":" + record.id;
+  const previousScrollTop = host.scrollTop;
+  const wasAtBottom = host.scrollHeight - host.clientHeight - previousScrollTop < 48;
   host.replaceChildren();
   conversation.messages.forEach((message) => appendMessage(host, message));
-  host.scrollTop = host.scrollHeight;
+  host.scrollTop = scrollToLatest || !sameThread || wasAtBottom
+    ? host.scrollHeight
+    : previousScrollTop;
   animateThreadChange(host, activeRole + ":" + record.id);
   window.ChatSafetyUi?.update(record, activeRole);
 }
 
-function renderChatPage() {
+function renderChatPage(options = {}) {
   const root = document.querySelector("[data-chat-page]");
   if (!root) return;
 
@@ -425,7 +447,7 @@ function renderChatPage() {
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 
   records.forEach(ensureConversation);
-  renderActiveConversation(records);
+  renderActiveConversation(records, options.scrollToLatest === true);
   renderInbox(records);
 }
 
@@ -462,7 +484,7 @@ function sendMessage(form, caseId, role) {
   conversation.messages.push(message);
   saveConversations();
   form.reset();
-  renderChatPage();
+  renderChatPage({ scrollToLatest: true });
 
   sendChatEvent({
     id: message.id,
@@ -477,6 +499,8 @@ function sendMessage(form, caseId, role) {
 
 function setActiveRole(role) {
   activeRole = role === "proponente" ? "proponente" : "publicador";
+  const picker = document.querySelector("[data-chat-profile]");
+  if (picker) picker.value = activeRole;
   try {
     sessionStorage.setItem("bate-volta-profile", activeRole);
   }
@@ -677,6 +701,7 @@ function detectNewProposals(event) {
   const previousIds = new Set(ProposalStore.conversations(previous).map((record) => record.id));
   ProposalStore.conversations(latest).forEach((record) => {
     if (previousIds.has(record.id)) return;
+    if (record.status === "resolved") return;
     if (!event.oldValue && record.offer.id === "legacy") return;
 
     const currentRecord = window.BateVoltaData.getCase(record.id) || record;
@@ -703,8 +728,6 @@ function initChatPage() {
   const params = new URLSearchParams(location.search);
   const embedded = document.body.dataset.page === "mine";
   activeConversationId = params.get("id") || params.get("conversa") || "";
-  if (embedded) activeRole = "publicador";
-
   const rolePicker = document.querySelector("[data-chat-profile]");
   if (rolePicker) {
     rolePicker.value = activeRole;

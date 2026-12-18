@@ -9,11 +9,18 @@
     <script src="../scripts/theme.js"></script>
     <link rel="stylesheet" href="../styles/styles.css">
     <link rel="stylesheet" href="../styles/theme.css">
+    <!-- Aparência das barras de rolagem. -->
+    <link rel="stylesheet" href="../styles/scrollbars.css">
     <link rel="stylesheet" href="../styles/account.css">
     <link rel="stylesheet" href="../styles/account-security.css">
     <script src="../scripts/accounts/store.js" defer></script>
     <script src="../scripts/accounts/form-security.js" defer></script>
     <script src="../scripts/accounts/access.js" defer></script>
+    <link rel="stylesheet" href="../styles/profiles.css">
+    <script src="../scripts/profiles/core.js" defer></script>
+    <script src="../scripts/profiles/store.js" defer></script>
+    <script src="../scripts/profiles/links.js" defer></script>
+    <script src="../scripts/profiles/header.js" defer></script>
   </head>
   <body class="account-page">
     <!-- Controles de navegação fora do painel de acesso. -->
@@ -104,10 +111,19 @@
           </button>
         </form>
 
+        <!-- Atalho temporário da beta para testar a central sem cadastro. -->
+        <div class="account-demo-access" data-demo-access>
+          <button class="btn btn-secondary" type="button" data-start-demo>
+            Pular cadastro e testar a central
+          </button>
+          <small>Abre um perfil de teste neste navegador.</small>
+        </div>
+
         <div class="account-overview" hidden>
           <p>Empresa conectada</p>
           <strong data-current-name></strong>
           <p data-current-cnpj></p>
+          <a class="btn btn-primary" href="central-empresa.html">Central da Empresa</a>
           <a class="btn btn-primary" href="reclamacoes.html">Publicar problema</a>
           <button class="btn btn-secondary" type="button" data-logout>Sair da conta</button>
         </div>

@@ -47,22 +47,26 @@
     return [
       "CONTRATO DE PRESTAÇÃO DE SERVIÇOS",
       "",
-      `Contratante: ${data.clientName} | CNPJ: ${data.clientCnpj || "[informar]"}`,
-      `Prestadora: ${data.supplierName} | CNPJ: ${data.supplierCnpj || "[informar]"}`,
-      "Representante da contratante: " + (data.terms?.clientRepresentative || "[informar]"),
-      "Representante da prestadora: " + (data.terms?.supplierRepresentative || "[informar]"),
+      `Contratante: ${data.clientName} | CNPJ: ${data.clientCnpj || "[informar]"}`
+        + (data.terms?.extras?.clientAddress ? ` | Sede: ${data.terms.extras.clientAddress}` : ""),
+      `Prestadora: ${data.supplierName}` + (data.supplierCnpj ? ` | CNPJ: ${data.supplierCnpj}` : "")
+        + (data.terms?.extras?.supplierAddress ? ` | Sede: ${data.terms.extras.supplierAddress}` : ""),
+      "Os representantes serão identificados nas assinaturas de cada empresa.",
       `Tipo de serviço: ${models[data.model].label}`,
     ].join("\n");
   }
 
   function buildClauses(data, feeBps) {
-    const plan = data.terms?.paymentPlan;
+    const plan = data.terms?.paymentPlan && window.PaymentPlans.normalize(data.terms.paymentPlan);
     const calendar = plan && !window.PaymentPlans.validate(plan, data.valueCents, data.deadline)
       ? window.PaymentPlans.schedule(plan, data.valueCents, data.deadline)
         .map((row) => row.label + " · " + window.PaymentCalculations.money(row.amount)
           + " · " + formatDate(row.date)).join("\n")
       : "[Definir calendário de pagamentos.]";
     const commission = feeBps / 100;
+    const amounts = plan ? window.PaymentPlans.chargeAmounts(plan, data.valueCents) : [];
+    const totals = amounts.length
+      ? window.PaymentSummary.estimate(data.valueCents, amounts, feeBps, plan) : null;
     return [
       "1. Objeto e entregas",
       data.scope || "[Descrever o serviço e as entregas acordadas.]",
@@ -79,10 +83,12 @@
       plan ? window.PaymentPlans.summary(plan) : "",
       calendar,
       "Comissão demonstrativa de " + commission + "% descontada da prestadora em cada pagamento.",
-      plan?.methodFeeBps
-        ? "Tarifa simulada de " + (plan.methodFeeBps / 100) + "% assumida pela "
-          + (plan.methodFeePayer === "supplier" ? "prestadora." : "contratante.")
-        : "Sem tarifa adicional de meio de pagamento nesta simulação.",
+      plan ? "Meio de pagamento: " + window.PaymentTariffs.label(plan) + "." : "",
+      plan ? "Tarifa simulada do gateway: " + window.PaymentTariffs.description(plan, window.PaymentCalculations.money)
+        + ", assumida pela " + (plan.methodFeePayer === "supplier" ? "prestadora." : "contratante.") : "",
+      totals ? "Tarifa total prevista: " + window.PaymentCalculations.money(totals.plannedMethod) + "." : "",
+      totals ? "Total da contratante: " + window.PaymentCalculations.money(totals.clientTotal) + "." : "",
+      totals ? "Líquido da prestadora: " + window.PaymentCalculations.money(totals.plannedNet) + "." : "",
       "",
       "4. Aceite das entregas",
       data.terms?.approvalCriteria || "A contratante vai conferir as entregas pelos critérios combinados e informar à prestadora se houver ajustes.",
@@ -92,6 +98,9 @@
       "",
       "6. Cancelamento",
       data.terms?.cancellationTerms || "[Informar as condições de cancelamento.]",
+      ...(window.ContractTerms.clauses(data.terms?.extras).length ? [
+        "", "7. Condições adicionais", ...window.ContractTerms.clauses(data.terms?.extras),
+      ] : []),
     ].join("\n");
   }
 

@@ -3,6 +3,7 @@
 /* Converte condições comerciais em parcelas demonstrativas imutáveis. */
 (function initializePaymentPlans() {
   const calc = window.PaymentCalculations;
+  const tariffs = window.PaymentTariffs;
   const labels = {
     advance: "Integral antecipado",
     delivery: "Após a entrega",
@@ -20,7 +21,7 @@
       count: 4,
       entryPercent: 30,
       termDays: 30,
-      methodFeeBps: window.PaymentConfig.defaultMethodFeeBps,
+      ...tariffs.quote("pix"),
       methodFeePayer: "supplier",
       milestones: [
         { label: "Etapa 1", date: "", percent: 25 },
@@ -32,7 +33,9 @@
   }
 
   function normalize(plan) {
-    return { ...defaults(), ...(plan || {}) };
+    // Contratos anteriores conservam a tarifa registrada na assinatura.
+    const legacy = plan && !plan.method && Number.isInteger(plan.methodFeeBps);
+    return { ...defaults(), ...(plan || {}), ...(legacy ? { method: "legacy" } : {}) };
   }
 
   function validate(plan, total, deadline) {
@@ -61,23 +64,54 @@
     if (plan.mode === "stages") {
       const rows = plan.milestones || [];
       if (rows.length < 2 || rows.length > 12 ||
-        rows.some((row) => !row.label.trim() || !row.date || !Number.isInteger(row.percent) || row.percent < 1) ||
-        rows.reduce((sum, row) => sum + row.percent, 0) !== 100) {
+        rows.some((row) => !row.label.trim() || !row.date || !validStagePercent(row.percent)) ||
+        rows.reduce((sum, row) => sum + Math.round(row.percent * 100), 0) !== 10000) {
         return "Informe nome, data e percentual de cada etapa. A soma deve ser 100%.";
       }
-      if (calc.split(total, rows.map((row) => row.percent)).some((amount) => amount < 1)) {
+      if (stageAmounts(total, rows.map((row) => row.percent)).some((amount) => amount < 1)) {
         return "Cada etapa deve ter valor de pelo menos um centavo.";
       }
     }
-    if (!Number.isInteger(plan.methodFeeBps) || plan.methodFeeBps < 0 || plan.methodFeeBps > 10000 ||
+    if (!(tariffs.table[plan.method] || plan.method === "legacy") ||
+      (plan.method === "credit" && (!Number.isInteger(plan.cardInstallments) ||
+        plan.cardInstallments < 1 || plan.cardInstallments > tariffs.table.credit.maxCardInstallments)) ||
+      !Number.isInteger(plan.methodFeeFixedCents ?? 0) || (plan.methodFeeFixedCents ?? 0) < 0 ||
+      !Number.isInteger(plan.methodFeeBps) || plan.methodFeeBps < 0 || plan.methodFeeBps > 10000 ||
       !["supplier", "client"].includes(plan.methodFeePayer)) {
-      return "Confira a tarifa opcional e quem assume o custo.";
+      return "Confira o meio de pagamento e quem assume a tarifa.";
     }
     if (plan.methodFeePayer === "supplier" &&
       plan.methodFeeBps + window.PaymentConfig.commissionBps > 10000) {
       return "A tarifa e a comissão não podem superar o valor do serviço.";
     }
+    if (plan.method !== "legacy" && plan.methodFeePayer === "supplier" && plan.methodFeeFixedCents) {
+      const amounts = chargeAmounts(plan, total);
+      if (amounts.some((amount) => amount - calc.percentage(amount, window.PaymentConfig.commissionBps)
+        < plan.methodFeeFixedCents)) {
+        return "Cada cobrança precisa cobrir a comissão e a tarifa fixa do meio escolhido.";
+      }
+    }
     return "";
+  }
+
+  /* Valores por cobrança do contrato, independentes das parcelas do cartão. */
+  function chargeAmounts(plan, total) {
+    if (!Number.isSafeInteger(total) || total <= 0) return [];
+    if (plan.mode === "stages") {
+      const weights = (plan.milestones || []).map((row) => row.percent);
+      if (!weights.every(validStagePercent) ||
+        weights.reduce((sum, value) => sum + Math.round(value * 100), 0) !== 10000) return [];
+      return stageAmounts(total, weights);
+    }
+    if (plan.mode === "entry") {
+      const entry = percentageOfTotal(total, Math.max(0, Math.min(100, plan.entryPercent || 0)));
+      return [entry, total - entry];
+    }
+    if (["installments", "monthly"].includes(plan.mode)) {
+      if (!Number.isInteger(plan.count) || plan.count < 2 || plan.count > 24) return [];
+      return calc.splitEqual(total, plan.count);
+    }
+    return [total];
   }
 
   function schedule(plan, total, deadline) {
@@ -100,7 +134,7 @@
         break;
       }
       case "stages": {
-        const amounts = calc.split(total, plan.milestones.map((row) => row.percent));
+        const amounts = stageAmounts(total, plan.milestones.map((row) => row.percent));
         rows = plan.milestones.map((row, index) => ({
           label: row.label, date: row.date, trigger: "milestone", amount: amounts[index],
         }));
@@ -132,6 +166,24 @@
     return calc.percentage(total, percent * 100);
   }
 
+  function validStagePercent(value) {
+    return Number.isFinite(value) && value > 0 && value <= 100 &&
+      Math.abs(value * 100 - Math.round(value * 100)) < 0.000001;
+  }
+
+  /* Arredonda o acumulado em centavos para que as etapas fechem no total. */
+  function stageAmounts(total, weights) {
+    let cumulative = 0;
+    let allocated = 0;
+    return weights.map((weight) => {
+      cumulative += Math.round(weight * 100);
+      const target = calc.ratio(total, cumulative, 10000);
+      const amount = target - allocated;
+      allocated = target;
+      return amount;
+    });
+  }
+
   function summary(plan) {
     const label = labels[plan.mode] || "Condições comerciais";
     if (plan.mode === "entry") return label + " · " + plan.entryPercent + "% de entrada.";
@@ -141,5 +193,7 @@
     return label + ".";
   }
 
-  window.PaymentPlans = { labels, defaults, normalize, validate, schedule, summary };
+  window.PaymentPlans = {
+    labels, defaults, normalize, validate, schedule, summary, stageAmounts, chargeAmounts,
+  };
 })();

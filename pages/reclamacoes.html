@@ -21,12 +21,17 @@
     <link rel="stylesheet" href="../styles/chat.css">
     <!-- Tokens de cor compartilhados entre os temas claro e escuro. -->
     <link rel="stylesheet" href="../styles/theme.css">
+    <!-- Aparência das barras de rolagem. -->
+    <link rel="stylesheet" href="../styles/scrollbars.css">
     <!-- Estilo leve de confirmação visual para cliques. -->
     <link rel="stylesheet" href="../styles/interaction-feedback.css">
     <link rel="stylesheet" href="../styles/proposals.css">
     <script src="../scripts/proposals.js" defer></script>
     <!-- Dados locais da conta usados pelo site. -->
     <script src="../scripts/accounts/store.js" defer></script>
+    <script src="../scripts/reviews/store.js" defer></script>
+    <script src="../scripts/reviews/display.js" defer></script>
+    <script src="../scripts/profiles/demo.js" defer></script>
     <script src="../scripts/app.js" defer>
     </script>
     <script src="../scripts/motion.js" defer></script>
@@ -40,6 +45,17 @@
     <script src="../scripts/interaction-feedback.js" defer></script>
     <link rel="stylesheet" href="../styles/header-navigation.css">
     <script src="../scripts/header-navigation.js" defer></script>
+    <link rel="stylesheet" href="../styles/service-reviews.css">
+    <script src="../scripts/reviews/ui.js" defer></script>
+    <link rel="stylesheet" href="../styles/profiles.css">
+    <script src="../scripts/profiles/core.js" defer></script>
+    <script src="../scripts/profiles/store.js" defer></script>
+    <script src="../scripts/profiles/links.js" defer></script>
+    <script src="../scripts/profiles/header.js" defer></script>
+    <script src="../scripts/profiles/insights.js" defer></script>
+    <script src="../scripts/profiles/recommendations.js" defer></script>
+    <script src="../scripts/profiles/compare.js" defer></script>
+    <script src="../scripts/profiles/opportunities-ui.js" defer></script>
   </head>
   <body data-page="complaints">
     <header class="site-header">
@@ -228,6 +244,10 @@
               </symbol>
               <symbol id="sector-store" viewBox="0 0 24 24">
                 <path d="M3 9 5 4h14l2 5v2a3 3 0 0 1-4 2 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-4-2zM5 14v6h14v-6M9 20v-5h6v5" />
+              </symbol>
+              <symbol id="sector-megaphone" viewBox="0 0 24 24">
+                <path d="M3 9h5l10-4v14L8 15H3zM8 15l2 6h3l-2-5" />
+                <path d="M21 9v6" />
               </symbol>
               <symbol id="sector-hospital" viewBox="0 0 24 24">
                 <path d="M5 21V4h14v17M3 21h18M10 21v-5h4v5M9 9h6m-3-3v6" />
@@ -571,6 +591,32 @@
                   </button>
                 </div>
               </details>
+              <details class="sector-card">
+                <summary>
+                  <span class="sector-icon" aria-hidden="true">
+                    <svg><use href="#sector-megaphone" /></svg>
+                  </span>
+                  <span class="sector-copy">
+                    <strong>Marketing e vendas</strong>
+                    <small>3 categorias</small>
+                  </span>
+                  <span class="sector-plus" aria-hidden="true">+</span>
+                </summary>
+                <div class="sector-options">
+                  <button type="button" data-problem-category="Marketing e vendas"
+                  data-sector="Marketing e vendas" aria-pressed="false">
+                    Divulgação e campanhas
+                  </button>
+                  <button type="button" data-problem-category="Marketing e vendas"
+                  data-sector="Marketing e vendas" aria-pressed="false">
+                    Captação de clientes
+                  </button>
+                  <button type="button" data-problem-category="Marketing e vendas"
+                  data-sector="Marketing e vendas" aria-pressed="false">
+                    Alavancagem de vendas
+                  </button>
+                </div>
+              </details>
               <details class="sector-card sector-card-custom">
                 <summary>
                   <span class="sector-icon" aria-hidden="true">
@@ -643,6 +689,9 @@
             </option>
             <option>
               Operações
+            </option>
+            <option>
+              Marketing e vendas
             </option>
             <option>
               Outro

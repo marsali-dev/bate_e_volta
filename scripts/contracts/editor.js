@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const role = params.get("perfil") === "proponente" ? "proponente" : "publicador";
   const record = window.BateVoltaData.getCase(caseId);
   const store = window.ContractStore;
+  const draftCache = window.ContractDraftCache;
   const templates = window.ContractTemplates;
 
   function showError(message) {
@@ -44,6 +45,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   let manuallyEdited = Boolean(saved?.data?.text);
   let generating = false;
+  let autosaveTimer;
+  let dirty = false;
+  let useExtras = !saved || Boolean(saved.data?.terms?.extras);
+  let previewFrame = 0;
+  let previewCanSign = false;
+  let previewSignatures = {};
 
   const back = document.querySelector("[data-contract-back]");
   back.href = params.get("origem") === "publicacoes"
@@ -76,6 +83,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const deleteButton = form.querySelector("[data-delete-contract]");
   const consent = field("consent");
   const signerName = field("signerName");
+  const signerTitle = field("signerTitle");
+  const signerAuthority = field("signerAuthority");
   const review = window.ContractReview.create(form, sendReview);
   const canvas = form.querySelector(".signature-canvas");
   const pad = window.ContractSignatures.createPad(
@@ -85,9 +94,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const clientName = record.company;
   const supplierName = record.offer.supplier;
 
+  /* Atualiza a prévia sem modificar o texto de uma versão já assinada. */
+  function scheduleSignaturePreview() {
+    if (previewFrame) return;
+    previewFrame = window.requestAnimationFrame(() => {
+      previewFrame = 0;
+      const draft = previewCanSign ? {
+        role,
+        name: signerName.value.trim(),
+        title: signerTitle.value.trim(),
+        strokes: pad.getStrokes(),
+      } : null;
+      window.ContractSignaturePreview.render(
+        form.querySelector("[data-signature-preview]"),
+        { publicador: field("clientName").value, proponente: field("supplierName").value },
+        previewSignatures,
+        draft,
+      );
+    });
+  }
+
   form.querySelector("[data-client-name]").value = clientName;
-  form.querySelector("[data-supplier-name]").value = supplierName;
   signerName.value = saved?.signatures?.[role]?.name || "";
+  signerTitle.value = saved?.signatures?.[role]?.title || "";
 
   /* Formata o identificador enquanto a pessoa digita ou cola. */
   function formatCnpj(value) {
@@ -105,6 +134,35 @@ document.addEventListener("DOMContentLoaded", () => {
     return new Date(date.getTime() - offset).toISOString().slice(0, 10);
   }
 
+  /* Salva somente o rascunho desta conversa, sem tocar nas versões enviadas. */
+  function flushAutosave() {
+    window.clearTimeout(autosaveTimer);
+    if (!dirty || historical || saved?.status === "closed" || isRecipient()) return;
+    const ok = draftCache.write(
+      caseId, role, saved?.version || 0, saved?.instanceId, readData(), manuallyEdited,
+    );
+    const indicator = form.querySelector("[data-autosave-status]");
+    indicator.textContent = ok
+      ? "Rascunho salvo neste navegador."
+      : "Não foi possível salvar automaticamente neste navegador.";
+    if (ok) dirty = false;
+  }
+
+  function scheduleAutosave() {
+    if (historical || saved?.status === "closed" || isRecipient()) return;
+    dirty = true;
+    window.clearTimeout(autosaveTimer);
+    autosaveTimer = window.setTimeout(flushAutosave, 500);
+  }
+
+  function clearAutosave() {
+    window.clearTimeout(autosaveTimer);
+    dirty = false;
+    draftCache.clear(caseId, role);
+  }
+
+  window.addEventListener("pagehide", flushAutosave);
+
   function readData() {
     return {
       clientName: field("clientName").value.trim(),
@@ -118,13 +176,47 @@ document.addEventListener("DOMContentLoaded", () => {
       payment: field("payment").value.trim(),
       text: field("text").value.trim(),
       terms: {
-        clientRepresentative: field("clientRepresentative").value.trim(),
-        supplierRepresentative: field("supplierRepresentative").value.trim(),
+        // Preserva o formato das versões antigas, que tinham estes campos.
+        ...(saved?.data?.terms && "clientRepresentative" in saved.data.terms ? {
+          clientRepresentative: saved.data.terms.clientRepresentative,
+          supplierRepresentative: saved.data.terms.supplierRepresentative,
+        } : {}),
         approvalCriteria: field("approvalCriteria").value.trim(),
         cancellationTerms: field("cancellationTerms").value.trim(),
         paymentPlan: planEditor.read(),
+        ...(useExtras ? { extras: readExtras() } : {}),
       },
     };
+  }
+
+  /* As opções adicionais ficam separadas dos dados comerciais obrigatórios. */
+  function readExtras() {
+    return {
+      clientAddress: field("clientAddress").value.trim(),
+      supplierAddress: field("supplierAddress").value.trim(),
+      confidentiality: field("confidentiality").checked,
+      liability: field("liability").checked,
+      latePayment: field("latePayment").checked,
+      intellectualProperty: field("intellectualProperty").value,
+      ipDetails: field("ipDetails").value.trim(),
+      forum: field("forum").value.trim(),
+    };
+  }
+
+  function fillExtras(extras = {}) {
+    field("clientAddress").value = extras.clientAddress || record.address || "";
+    field("supplierAddress").value = extras.supplierAddress || record.offer.address || "";
+    for (const name of ["confidentiality", "liability", "latePayment"]) {
+      field(name).checked = Boolean(extras[name]);
+    }
+    field("intellectualProperty").value = extras.intellectualProperty || "";
+    field("ipDetails").value = extras.ipDetails || "";
+    field("forum").value = extras.forum || "";
+    updateExtraVisibility();
+  }
+
+  function updateExtraVisibility() {
+    form.querySelector("[data-ip-details]").hidden = !field("intellectualProperty").value;
   }
 
   function fillForm(data) {
@@ -138,12 +230,11 @@ document.addEventListener("DOMContentLoaded", () => {
     field("scope").value = data.scope || "";
     field("payment").value = data.payment || "";
     field("text").value = data.text || "";
-    for (const name of [
-      "clientRepresentative", "supplierRepresentative", "approvalCriteria", "cancellationTerms",
-    ]) {
+    for (const name of ["approvalCriteria", "cancellationTerms"]) {
       field(name).value = data.terms?.[name] || "";
     }
     planEditor.fill(data.terms?.paymentPlan);
+    fillExtras(data.terms?.extras);
   }
 
   function feeRate() {
@@ -171,22 +262,32 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateSummary() {
     const value = Math.max(0, readData().valueCents);
     planEditor.preview(value, field("deadline").value);
+    const plan = planEditor.read();
+    const normalizedPlan = window.PaymentPlans.normalize(plan);
+    const amounts = window.PaymentPlans.chargeAmounts(plan, value);
+    const totals = window.PaymentSummary.estimate(value, amounts, feeRate(), plan);
     const fee = store.calculateFee(value, feeRate());
     form.querySelector("[data-summary-value]").textContent = templates.formatMoney(value);
+    form.querySelector("[data-summary-method]").textContent =
+      window.PaymentTariffs.label(normalizedPlan);
+    form.querySelector("[data-summary-tariff]").textContent =
+      "Tarifa simulada do gateway · "
+      + window.PaymentTariffs.description(normalizedPlan, window.PaymentCalculations.money) + ".";
+    form.querySelector("[data-summary-method-fee]").textContent = amounts.length
+      ? templates.formatMoney(totals.plannedMethod) : "A definir";
+    form.querySelector("[data-summary-payer]").textContent =
+      plan.methodFeePayer === "supplier" ? "Prestadora" : "Contratante";
+    form.querySelector("[data-summary-client-total]").textContent = amounts.length
+      ? templates.formatMoney(totals.clientTotal) : "A definir";
     form.querySelector("[data-summary-fee]").textContent = templates.formatMoney(fee);
     const legacy = usesLegacyFee();
     form.querySelector("[data-summary-total]").textContent =
-      templates.formatMoney(legacy ? value + fee : value - fee);
+      legacy ? templates.formatMoney(value + fee)
+        : amounts.length ? templates.formatMoney(totals.plannedNet) : "A definir";
     form.querySelector("[data-net-label]").textContent =
-      legacy ? "Total pela regra anterior" : "Valor recebido pelo serviço";
-    form.querySelector("[data-fee-payer]").textContent = legacy
-      ? "Esta versão usa a regra anterior de comissão."
-      : `A comissão é descontada do pagamento a ${supplierName}.`;
-    form.querySelector("[data-fee-explanation]").textContent = legacy
-      ? "A regra anterior acrescenta a comissão ao valor de quem aceita."
-      : "A empresa que contrata paga o serviço. A empresa que presta o serviço recebe o valor após o desconto da comissão.";
+      legacy ? "Total pela regra anterior" : "Líquido da prestadora";
     const percent = (feeRate() / 100).toLocaleString("pt-BR");
-    form.querySelector("[data-fee-label]").textContent = `Comissão da plataforma (${percent}%)`;
+    form.querySelector("[data-fee-label]").textContent = `Comissão Bate e Volta (${percent}%)`;
   }
 
   function generateLocal() {
@@ -214,7 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
       !saved.signatures?.[role] && unchanged;
     form.classList.toggle("is-reviewing", Boolean(readOnly));
     const documentFields = [
-      "clientName", "supplierName", "clientRepresentative", "supplierRepresentative",
+      "clientName", "supplierName",
       "approvalCriteria", "cancellationTerms",
       "clientCnpj", "supplierCnpj", "model", "deadline",
       "amount", "scope", "payment", "text",
@@ -225,6 +326,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       else input.readOnly = readOnly;
     });
+    form.querySelectorAll("[data-contract-extra]").forEach((input) => {
+      if (input.type === "checkbox" || input.tagName === "SELECT") input.disabled = readOnly;
+      else input.readOnly = readOnly;
+    });
+    form.querySelector("[data-extras-section]").hidden = readOnly && !useExtras;
     planEditor.setReadOnly(readOnly);
     const financeLink = form.querySelector("[data-finance-link]");
     financeLink.hidden = saved?.status !== "closed" || historical;
@@ -233,7 +339,7 @@ document.addEventListener("DOMContentLoaded", () => {
         id: caseId, perfil: role,
       });
     }
-    form.querySelector(".contract-draft-actions").hidden = readOnly;
+    // O PDF permanece disponível também para leitura e versões assinadas.
     note.hidden = readOnly;
     review.setEnabled(
       readOnly,
@@ -270,6 +376,9 @@ document.addEventListener("DOMContentLoaded", () => {
     submitButton.textContent = pending ? "Assinar nova versão" : "Assinar e enviar";
     acceptButton.hidden = !canAccept;
     const canSign = !readOnly || canAccept;
+    previewCanSign = canSign;
+    previewSignatures = unchanged ? (saved?.signatures || {}) : {};
+    scheduleSignaturePreview();
     form.querySelector("[data-contract-consent]").hidden = !canSign;
     form.querySelector("[data-signature-controls]").hidden = !canSign;
     form.querySelector(".contract-signature-link").hidden = !canSign;
@@ -279,8 +388,8 @@ document.addEventListener("DOMContentLoaded", () => {
     form.querySelector("[data-consent-label]").textContent = canAccept
       ? "Confirmo a leitura e a assinatura desta versão."
       : "Confirmo a leitura desta versão.";
-    form.querySelector("[data-local-draft]").hidden = readOnly;
     aiButton.hidden = readOnly;
+    form.querySelector(".contract-generation-actions").hidden = readOnly;
     aiButton.disabled = generating;
     status.textContent = historical
       ? `Versão ${requestedRevision} arquivada, disponível para leitura.`
@@ -297,6 +406,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function validate() {
+    if (!isRecipient() && useExtras && field("intellectualProperty").value
+      && !field("ipDetails").value.trim()) {
+      form.querySelector(".contract-extras").open = true;
+      showError("Descreva as condições de uso ou cessão das entregas nas cláusulas opcionais.");
+      field("ipDetails").focus();
+      return false;
+    }
     if (!isRecipient() && !historical) {
       const planError = window.PaymentPlans.validate(
         planEditor.read(), readData().valueCents, field("deadline").value,
@@ -306,7 +422,8 @@ document.addEventListener("DOMContentLoaded", () => {
         return false;
       }
     }
-    for (const name of ["clientCnpj", "supplierCnpj"]) {
+    // O CNPJ da prestadora vem da proposta, quando disponível.
+    for (const name of ["clientCnpj"]) {
       const input = field(name);
       const valid = /^[A-Z0-9]{12}\d{2}$/.test(input.value.replace(/[^A-Z0-9]/g, ""));
       input.setCustomValidity(valid ? "" : "Informe um CNPJ com 14 caracteres válidos.");
@@ -329,15 +446,16 @@ document.addEventListener("DOMContentLoaded", () => {
   async function collectSignature() {
     const name = signerName.value.trim();
     if (name.length < 2) throw new Error("Informe o nome de quem assina.");
-    const signature = { name, signedAt: new Date().toISOString() };
-    if (field("signatureMode").value === "pdf") {
-      signature.pdf = await window.ContractSignatures.readSignedPdf(field("signedPdf").files[0]);
-    }
-    else {
-      signature.strokes = pad.getStrokes();
-      if (!signature.strokes.length) throw new Error("Desenhe sua assinatura no espaço indicado.");
-    }
-    return signature;
+    if (!signerAuthority.checked) throw new Error("Confirme sua autorização para assinar pela empresa.");
+    const strokes = pad.getStrokes();
+    if (!strokes.length) throw new Error("Desenhe sua assinatura no espaço indicado.");
+    return {
+      name,
+      title: signerTitle.value.trim(),
+      authorityConfirmed: true,
+      signedAt: new Date().toISOString(),
+      strokes,
+    };
   }
 
   function renderSignatures() {
@@ -346,15 +464,9 @@ document.addEventListener("DOMContentLoaded", () => {
     Object.entries(saved?.signatures || {}).forEach(([signerRole, signature]) => {
       const row = document.createElement("p");
       const party = signerRole === "publicador" ? "Contratante" : "Prestadora";
-      row.textContent = `${party} · ${signature.name} · assinatura registrada`;
+      row.textContent = `${party} · ${signature.name}`
+        + (signature.title ? ` · ${signature.title}` : "") + " · assinatura registrada";
       list.append(row);
-      if (signature.pdf?.dataUrl?.startsWith("data:application/pdf;base64,")) {
-        const link = document.createElement("a");
-        link.href = signature.pdf.dataUrl;
-        link.download = signature.pdf.name || "contrato-assinado.pdf";
-        link.textContent = "Baixar PDF anexado";
-        list.append(link);
-      }
     });
   }
 
@@ -462,6 +574,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     try {
       saved = store.save(caseId, contract, saved?.version || 0, saved?.instanceId);
+      clearAutosave();
       errorBox.hidden = true;
       if (statusValue !== "draft") notifyOtherParty(saved);
       status.textContent = statusValue === "draft"
@@ -476,11 +589,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   field("deadline").min = today();
-  fillForm(saved?.data || {
+  const cached = !historical && saved?.status !== "closed" && !isRecipient()
+    ? draftCache.read(caseId, role, saved?.version || 0, saved?.instanceId)
+    : null;
+  if (cached?.data?.terms?.extras) useExtras = true;
+  fillForm(cached?.data || saved?.data || {
     model: "consultoria",
     scope: record.offer.proposal || "",
+    terms: {
+      approvalCriteria: window.ContractTerms.defaults.approval,
+      cancellationTerms: window.ContractTerms.defaults.cancellation,
+    },
   });
-  if (!saved) generateLocal();
+  if (cached) {
+    manuallyEdited = cached.manuallyEdited;
+    form.querySelector("[data-autosave-status]").textContent = "Rascunho recuperado deste navegador.";
+  }
+  else if (!saved) generateLocal();
   else note.textContent = "Confira se o texto corresponde aos termos informados.";
 
   form.querySelectorAll('[name="clientCnpj"], [name="supplierCnpj"]').forEach((input) => {
@@ -500,22 +625,26 @@ document.addEventListener("DOMContentLoaded", () => {
     consent.setCustomValidity("");
     if (event.target.closest("[data-signature-controls]")) {
       form.querySelector("[data-signature-error]").hidden = true;
-      const draw = field("signatureMode").value === "draw";
-      form.querySelector("[data-draw-signature]").hidden = !draw;
-      form.querySelector("[data-upload-signature]").hidden = draw;
+      scheduleSignaturePreview();
       return;
+    }
+    if (event.target.closest("[data-contract-extra]")) {
+      useExtras = true;
+      updateExtraVisibility();
     }
     if (event.target === field("text")) manuallyEdited = true;
     else if (!manuallyEdited) generateLocal();
     else note.textContent = "Os termos podem ter mudado. Confira o texto ou gere uma nova minuta.";
     updateSummary();
     updateActions();
+    scheduleAutosave();
   });
 
   canvas.addEventListener("signaturechange", () => {
     consent.checked = false;
     consent.setCustomValidity("");
     form.querySelector("[data-signature-error]").hidden = true;
+    scheduleSignaturePreview();
   });
 
   form.querySelector("[data-download-pdf]").addEventListener("click", () => {
@@ -531,18 +660,21 @@ document.addEventListener("DOMContentLoaded", () => {
         ? `Total pela regra anterior: ${templates.formatMoney(value + fee)}`
       : `Valor após a comissão: ${templates.formatMoney(value - fee)}`,
     ].join("\n");
+    const draftSignature = previewCanSign && (signerName.value.trim() || pad.getStrokes().length)
+      ? { role, name: signerName.value.trim(), title: signerTitle.value.trim(), strokes: pad.getStrokes() }
+      : null;
+    const signatures = matching ? { ...saved.signatures } : {};
+    if (draftSignature && (draftSignature.strokes.length
+      || draftSignature.name !== signatures[role]?.name
+      || draftSignature.title !== (signatures[role]?.title || ""))) {
+      delete signatures[role];
+    }
     window.ContractPdf.download(
       `${field("text").value}\n\n${summary}`,
-      matching ? saved.signatures : {},
+      signatures,
       matching ? saved.revision : null,
+      draftSignature && !signatures[role] ? draftSignature : null,
     );
-  });
-
-  form.querySelector("[data-local-draft]").addEventListener("click", () => {
-    if (manuallyEdited && !window.confirm("Trocar o texto atual pelo modelo padrão?")) return;
-    generateLocal();
-    updateSummary();
-    updateActions();
   });
 
   aiButton.addEventListener("click", async () => {
@@ -569,6 +701,7 @@ document.addEventListener("DOMContentLoaded", () => {
       manuallyEdited = false;
       consent.checked = false;
       note.textContent = "Contrato de exemplo criado. Confira o texto antes de enviar.";
+      scheduleAutosave();
     }
     catch (error) {
       if (controller.signal.aborted) {
@@ -577,6 +710,7 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (JSON.stringify(readData()) === snapshot) {
         generateLocal();
         note.textContent = "Não foi possível usar a IA. O contrato foi criado com o modelo padrão.";
+        scheduleAutosave();
       }
       else {
         note.textContent = error.message;
@@ -642,6 +776,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!confirmed) return;
     try {
       store.removeForTest(caseId, saved.version, saved.instanceId);
+      clearAutosave();
       location.href = back.href;
     }
     catch (error) {

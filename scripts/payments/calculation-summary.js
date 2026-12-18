@@ -1,34 +1,42 @@
 "use strict";
 
-/* Distribui os centavos da comissão pelos pagamentos, preservando o total. */
+/* Calcula comissões e tarifas em centavos para cada cobrança do contrato. */
 (function initializePaymentSummary() {
   const calc = window.PaymentCalculations;
 
-  function itemFees(state, index, amount) {
-    const items = state.items;
-    const size = items[index].amount;
-    const total = items.reduce((sum, item) => sum + item.amount, 0);
-    const before = items.slice(0, index).reduce((sum, item) => sum + item.amount, 0);
+  function plannedFees(state, index) {
+    const item = state.items[index];
+    const before = state.items.slice(0, index).reduce((sum, row) => sum + row.amount, 0);
     const commissionBefore = calc.percentage(before, state.feeBps);
-    const commissionAfter = calc.percentage(before + size, state.feeBps);
-    const fullCommission = commissionAfter - commissionBefore;
-    const commission = calc.ratio(fullCommission, amount, size);
-    let fullMethod;
+    const commissionAfter = calc.percentage(before + item.amount, state.feeBps);
+    const commission = commissionAfter - commissionBefore;
+    // Distribui o total proporcionalmente para preservar centavos em contratos antigos.
+    if (state.methodFeePayer === "supplier" && !state.methodFeeFixedCents) {
+      const total = state.items.reduce((sum, row) => sum + row.amount, 0);
+      const remaining = total - calc.percentage(total, state.feeBps);
+      const methodTotal = Math.min(calc.percentage(total, state.methodFeeBps), remaining);
+      const start = calc.ratio(methodTotal, before - commissionBefore, remaining);
+      const end = calc.ratio(methodTotal, before + item.amount - commissionAfter, remaining);
+      return { commission, method: end - start };
+    }
+    const rawMethod = calc.percentage(before + item.amount, state.methodFeeBps)
+      - calc.percentage(before, state.methodFeeBps) + (state.methodFeeFixedCents || 0);
+    const method = state.methodFeePayer === "supplier"
+      ? Math.min(rawMethod, item.amount - commission) : rawMethod;
+    return { commission, method };
+  }
 
+  /* Devoluções simuladas reduzem as taxas proporcionalmente à cobrança. */
+  function itemFees(state, index, amount) {
+    const size = state.items[index].amount;
+    if (!size) return { commission: 0, method: 0 };
+    const full = plannedFees(state, index);
+    const commission = calc.ratio(full.commission, amount, size);
     if (state.methodFeePayer === "supplier") {
-      const totalCommission = calc.percentage(total, state.feeBps);
-      const remaining = total - totalCommission;
-      const totalMethod = Math.min(calc.percentage(total, state.methodFeeBps), remaining);
-      const methodBefore = calc.ratio(totalMethod, before - commissionBefore, remaining);
-      const methodAfter = calc.ratio(totalMethod, before + size - commissionAfter, remaining);
-      fullMethod = methodAfter - methodBefore;
-      const combined = calc.ratio(fullCommission + fullMethod, amount, size);
+      const combined = calc.ratio(full.commission + full.method, amount, size);
       return { commission, method: combined - commission };
     }
-
-    fullMethod = calc.percentage(before + size, state.methodFeeBps)
-      - calc.percentage(before, state.methodFeeBps);
-    return { commission, method: calc.ratio(fullMethod, amount, size) };
+    return { commission, method: calc.ratio(full.method, amount, size) };
   }
 
   function summarize(state) {
@@ -37,11 +45,18 @@
     let commission = 0;
     let methodFee = 0;
     let released = 0;
+    let plannedCommission = 0;
+    let plannedMethod = 0;
+    let paidMethod = 0;
     state.items.forEach((item, index) => {
+      const planned = plannedFees(state, index);
+      plannedCommission += planned.commission;
+      plannedMethod += planned.method;
       const balance = item.paid - item.refunded;
       paid += item.paid;
       refunded += item.refunded;
       const fees = itemFees(state, index, balance);
+      paidMethod += itemFees(state, index, item.paid).method;
       commission += fees.commission;
       methodFee += fees.method;
       const releasedFees = itemFees(state, index, item.released);
@@ -50,30 +65,39 @@
     });
     const balance = paid - refunded;
     const total = state.items.reduce((sum, item) => sum + item.amount, 0);
-    const plannedCommission = calc.percentage(total, state.feeBps);
-    const rawMethod = calc.percentage(total, state.methodFeeBps);
-    const plannedMethod = state.methodFeePayer === "supplier"
-      ? Math.min(rawMethod, total - plannedCommission) : rawMethod;
     const net = balance - commission - (state.methodFeePayer === "supplier" ? methodFee : 0);
+    const plannedNet = total - plannedCommission
+      - (state.methodFeePayer === "supplier" ? plannedMethod : 0);
+    const clientTotal = total + (state.methodFeePayer === "client" ? plannedMethod : 0);
+    const paidByClient = paid + (state.methodFeePayer === "client" ? paidMethod : 0);
+    const refundedToClient = refunded + (state.methodFeePayer === "client" ? paidMethod - methodFee : 0);
     return {
       total, paid, refunded, balance, commission, methodFee, net, released,
-      pending: state.cancelled ? 0 : total - balance,
+      pending: state.cancelled ? 0 : clientTotal - (paidByClient - refundedToClient),
       held: net - released,
-      plannedCommission,
-      plannedNet: total - plannedCommission - (state.methodFeePayer === "supplier" ? plannedMethod : 0),
-      plannedMethod,
+      plannedCommission, plannedMethod, plannedNet, clientTotal, paidByClient, refundedToClient,
     };
   }
 
   function paymentBreakdown(state, index) {
     const item = state.items[index];
-    const { commission, method } = itemFees(state, index, item.amount);
+    const { commission, method } = plannedFees(state, index);
     return {
-      commission,
-      method,
+      commission, method,
       net: item.amount - commission - (state.methodFeePayer === "supplier" ? method : 0),
     };
   }
 
-  window.PaymentSummary = { summarize, paymentBreakdown };
+  /* A prévia usa as mesmas regras do painel financeiro. */
+  function estimate(total, amounts, feeBps, plan) {
+    return summarize({
+      feeBps,
+      methodFeeBps: plan.methodFeeBps,
+      methodFeeFixedCents: plan.methodFeeFixedCents || 0,
+      methodFeePayer: plan.methodFeePayer,
+      items: amounts.map((amount) => ({ amount, paid: 0, refunded: 0, released: 0 })),
+    });
+  }
+
+  window.PaymentSummary = { summarize, paymentBreakdown, estimate };
 })();

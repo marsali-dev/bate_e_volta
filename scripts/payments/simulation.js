@@ -13,6 +13,9 @@
     const state = {
       feeBps: contract.feeBps ?? window.PaymentConfig.commissionBps,
       methodFeeBps: plan.methodFeeBps,
+      methodFeeFixedCents: plan.methodFeeFixedCents || 0,
+      method: plan.method,
+      cardInstallments: plan.cardInstallments,
       methodFeePayer: plan.methodFeePayer,
       today: calc.localDate(),
       service: initial ? "awaiting" : "ready",

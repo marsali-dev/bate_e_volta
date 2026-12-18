@@ -11,6 +11,36 @@
   const menus = [...header.querySelectorAll(".nav-menu")];
   const chatLink = header.querySelector("[data-header-chat]");
 
+  /* O atalho aponta sempre para a central, que verifica a sessão local. */
+  if (!header.querySelector("[data-center-shortcut]")) {
+    const center = document.createElement("a");
+    center.className = "header-center-link";
+    center.dataset.centerShortcut = "";
+    center.title = "Central da Empresa";
+    center.setAttribute("aria-label", "Central da Empresa");
+    center.href = new URL("../pages/central-empresa.html", document.currentScript.src).href;
+    center.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+      '<rect x="3" y="3" width="8" height="8" rx="2"/>' +
+      '<rect x="14" y="3" width="7" height="8" rx="2"/>' +
+      '<rect x="3" y="14" width="8" height="7" rx="2"/>' +
+      '<rect x="14" y="14" width="7" height="7" rx="2"/></svg>' +
+      '<span>Central da Empresa</span>';
+    if (document.body.dataset.page === "company-center") {
+      center.setAttribute("aria-current", "page");
+    }
+    if (chatLink) chatLink.before(center);
+    else header.querySelector(".header-actions")?.prepend(center);
+
+    // O menu também mostra o nome quando o cabeçalho exibe apenas o ícone.
+    const companyMenu = menus[1]?.querySelector(".nav-menu-panel");
+    if (companyMenu) {
+      const menuLink = document.createElement("a");
+      menuLink.href = center.href;
+      menuLink.textContent = "Central da Empresa";
+      companyMenu.prepend(menuLink);
+    }
+  }
+
   function closeMenus(except = null) {
     menus.forEach((menu) => {
       if (menu !== except) menu.open = false;

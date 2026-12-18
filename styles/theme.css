@@ -121,6 +121,13 @@
   stroke-width: 1.8;
 }
 
+.theme-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
 .theme-toggle [hidden] {
   display: none;
 }
@@ -140,4 +147,86 @@
   .site-header > .chat-header-cta {
     order: 4;
   }
+}
+
+/* Troca de tema com expansão circular a partir do botão. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle svg {
+    grid-area: 1 / 1;
+    opacity: 1;
+    transform: rotate(0) scale(1);
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .theme-toggle [hidden] {
+    display: block;
+    opacity: 0;
+    transform: rotate(-18deg) scale(.85);
+    pointer-events: none;
+  }
+
+  /* Só o ícone fica separado. O fundo nasce no centro do botão. */
+  :root.theme-transition-active .theme-icon-wrap {
+    view-transition-name: theme-control;
+  }
+
+  /* A captura precisa usar a cor final do botão, sem misturar fundos. */
+  :root.theme-transition-active .theme-toggle { transition: none; }
+  :root.theme-transition-active .theme-toggle svg { transition: none; }
+
+  :root.theme-transition-active::view-transition {
+    pointer-events: none;
+  }
+
+  :root.theme-transition-active::view-transition-group(root) {
+    animation-duration: 480ms;
+  }
+
+  :root.theme-transition-active::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  :root.theme-transition-active::view-transition-new(root) {
+    animation: theme-reveal 480ms cubic-bezier(.35, 0, .25, 1) both;
+    mix-blend-mode: normal;
+  }
+
+  :root.theme-transition-active::view-transition-group(theme-control) {
+    animation-duration: 160ms;
+  }
+
+  :root.theme-transition-active::view-transition-old(theme-control) {
+    animation: theme-icon-out 160ms ease both;
+  }
+
+  :root.theme-transition-active::view-transition-new(theme-control) {
+    animation: theme-icon-in 160ms ease both;
+  }
+
+  /* Camada de cor usada quando View Transitions não está disponível. */
+  .theme-wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    animation: theme-reveal 480ms cubic-bezier(.35, 0, .25, 1) both;
+  }
+
+  .theme-wipe[data-theme-target="light"] { background: #F5F3EE; }
+  .theme-wipe[data-theme-target="dark"] { background: #141821; }
+}
+
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-origin-x) var(--theme-origin-y)); }
+}
+
+@keyframes theme-icon-out {
+  to { opacity: 0; }
+}
+
+@keyframes theme-icon-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

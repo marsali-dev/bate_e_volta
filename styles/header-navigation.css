@@ -1,4 +1,61 @@
 /* Atalho direto para conversas, disponível também no celular. */
+.header-center-link {
+  display: inline-flex;
+  min-height: 42px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.header-center-link svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+
+.header-center-link:hover,
+.header-center-link[aria-current="page"] {
+  border-color: var(--blue);
+  background: var(--pale);
+  color: var(--blue);
+}
+
+/* Mantém o atalho disponível em cabeçalhos estreitos. */
+@media (max-width: 1200px) {
+  .header-center-link {
+    width: 42px;
+    padding: 0;
+  }
+
+  .header-center-link span {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .site-header > .header-center-link {
+    order: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-center-link {
+    transition: none;
+  }
+}
+
 .header-chat-link {
   display: inline-grid;
   width: 42px;

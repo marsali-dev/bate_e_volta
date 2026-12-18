@@ -63,7 +63,7 @@
     return commands + "Q\n";
   }
 
-  function makePages(text, signatures) {
+  function makePages(text, signatures, draftSignature) {
     const pages = [];
     let content = "";
     let y = 790;
@@ -88,23 +88,32 @@
       entries.forEach(([role, signature]) => {
         if (y < 125) nextPage();
         addLine(`${role === "publicador" ? "Contratante" : "Prestadora"}: ${signature.name}`);
+        if (signature.title) addLine(`Cargo: ${signature.title}`);
         addLine(`Registro: ${new Date(signature.signedAt).toLocaleString("pt-BR")}`);
         if (signature.strokes?.length) {
           content += drawSignature(signature.strokes, 48, y - 52);
           y -= 60;
         }
-        else if (signature.pdf) {
-          addLine(`PDF anexado: ${signature.pdf.name}`);
-        }
         addLine("");
       });
+    }
+    if (draftSignature) {
+      addLine("PRÉVIA DE ASSINATURA · NÃO CONFIRMADA");
+      addLine(`${draftSignature.role === "publicador" ? "Contratante" : "Prestadora"}: `
+        + (draftSignature.name || "Nome não informado"));
+      if (draftSignature.title) addLine(`Cargo: ${draftSignature.title}`);
+      if (draftSignature.strokes?.length) {
+        if (y < 115) nextPage();
+        content += drawSignature(draftSignature.strokes, 48, y - 52);
+        y -= 60;
+      }
     }
     if (content) pages.push(content);
     return pages;
   }
 
-  function buildPdf(text, signatures) {
-    const pages = makePages(text, signatures);
+  function buildPdf(text, signatures, draftSignature = null) {
+    const pages = makePages(text, signatures, draftSignature);
     const objects = [
       "<< /Type /Catalog /Pages 2 0 R >>",
       `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${4 + i * 2} 0 R`).join(" ")}] >>`,
@@ -131,8 +140,8 @@
     return new Blob([document], { type: "application/pdf" });
   }
 
-  function download(text, signatures, revision) {
-    const url = URL.createObjectURL(buildPdf(text, signatures));
+  function download(text, signatures, revision, draftSignature = null) {
+    const url = URL.createObjectURL(buildPdf(text, signatures, draftSignature));
     const link = document.createElement("a");
     link.href = url;
     link.download = `contrato${revision ? `-versao-${revision}` : "-rascunho"}.pdf`;

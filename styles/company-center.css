@@ -1,0 +1,343 @@
+/*
+ * Central da Empresa. As superfícies neutras mantêm os acentos do site
+ * apenas nas ações e na navegação selecionada.
+ */
+.company-center {
+  --center-bg: #f4f4f4;
+  --center-surface: #ffffff;
+  --center-soft: #f7f7f7;
+  --center-line: #dedede;
+  --center-text: #202124;
+  --center-muted: #55585e;
+  max-width: 1440px;
+  min-height: 70vh;
+  margin: 0 auto;
+  padding: 36px clamp(18px, 4vw, 64px) 72px;
+  color: var(--center-text);
+}
+
+body[data-page="company-center"] {
+  background: #f4f4f4;
+}
+
+:root[data-theme="dark"] body[data-page="company-center"] {
+  background: #171717;
+}
+
+:root[data-theme="dark"] .company-center {
+  --center-bg: #171717;
+  --center-surface: #222222;
+  --center-soft: #292929;
+  --center-line: #3d3d3d;
+  --center-text: #f1f1f1;
+  --center-muted: #bdbdbd;
+}
+
+.company-center[hidden],
+.center-mobile-nav[hidden] {
+  display: none;
+}
+
+.center-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.center-heading h1 {
+  margin: 0 0 4px;
+  color: var(--center-text);
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.15;
+}
+
+.center-heading p,
+.center-section-heading p,
+.center-row p,
+.center-empty p {
+  margin: 0;
+  color: var(--center-muted);
+}
+
+.center-heading .center-eyebrow {
+  margin-bottom: 8px;
+  color: var(--center-muted);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.center-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.center-sidebar,
+.center-panel {
+  border: 1px solid var(--center-line);
+  border-radius: 20px;
+  background: var(--center-surface);
+}
+
+.center-sidebar {
+  position: sticky;
+  top: 90px;
+  padding: 12px;
+}
+
+.center-nav {
+  display: grid;
+  gap: 5px;
+}
+
+.center-nav a {
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: var(--center-muted);
+  font-weight: 650;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.center-nav a:hover,
+.center-nav a[aria-current="page"] {
+  background: var(--center-soft);
+  color: var(--center-text);
+}
+
+.center-nav a[aria-current="page"] {
+  box-shadow: inset 3px 0 var(--blue);
+}
+
+.center-mobile-nav {
+  display: none;
+}
+
+.center-panel {
+  min-width: 0;
+  padding: clamp(18px, 2.5vw, 36px);
+}
+
+.center-section-heading {
+  margin-bottom: 22px;
+}
+
+.center-section-heading h2,
+.center-next h3,
+.center-group h3 {
+  margin: 0 0 5px;
+  color: var(--center-text);
+}
+
+.center-section-heading h2 {
+  font-size: clamp(23px, 2.5vw, 32px);
+}
+
+.center-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 12px;
+}
+
+.center-metric,
+.center-row,
+.center-empty,
+.center-next {
+  border: 1px solid var(--center-line);
+  border-radius: 15px;
+  background: var(--center-soft);
+}
+
+.center-metric {
+  display: flex;
+  min-height: 124px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 16px;
+}
+
+.center-metric span {
+  color: var(--center-muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.center-metric strong {
+  color: var(--center-text);
+  font-size: clamp(21px, 2vw, 29px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.center-text-link {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.center-text-link:hover {
+  text-decoration: underline;
+}
+
+.center-outline-link,
+.center-primary-link {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid var(--center-line);
+  border-radius: 12px;
+  background: var(--center-surface);
+  color: var(--center-text);
+  font-weight: 700;
+}
+
+.center-primary-link {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--on-accent);
+}
+
+.center-next,
+.center-group {
+  margin-top: 22px;
+}
+
+.center-next,
+.center-empty {
+  padding: 16px;
+}
+
+.center-next > .center-text-link {
+  display: inline-block;
+  margin: 5px 18px 3px 0;
+}
+
+.center-empty .center-text-link {
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.center-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 16px;
+}
+
+.center-row h3 {
+  margin: 0 0 4px;
+  color: var(--center-text);
+  font-size: 17px;
+}
+
+.center-row-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.center-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 15px;
+}
+
+.center-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(130px, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.center-filters label,
+.center-mobile-nav {
+  color: var(--center-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.center-filters input,
+.center-filters select,
+.center-mobile-nav select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 5px;
+  padding: 8px 12px;
+  border: 1px solid var(--center-line);
+  border-radius: 11px;
+  background: var(--center-surface);
+  color: var(--center-text);
+}
+
+/* A troca de seção só altera a opacidade, sem deslocar a página. */
+@media (prefers-reduced-motion: no-preference) {
+  .center-panel[data-section] {
+    animation: center-section-entry 150ms ease-out;
+  }
+}
+
+@keyframes center-section-entry {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 800px) {
+  .company-center {
+    padding-top: 22px;
+  }
+
+  .center-heading,
+  .center-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .center-layout,
+  .center-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .center-sidebar {
+    position: static;
+  }
+
+  .center-nav {
+    display: none;
+  }
+
+  .center-mobile-nav {
+    display: block;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 800px) {
+  .center-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .center-metric {
+    min-height: 115px;
+    padding: 12px;
+  }
+
+  .center-metric strong {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .center-nav a {
+    transition: none;
+  }
+}

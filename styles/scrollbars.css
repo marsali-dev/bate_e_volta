@@ -1,0 +1,74 @@
+/* Barras de rolagem nativas com acabamento do Bate e Volta. */
+:root {
+  --scroll-track: #E9EAF2;
+  --scroll-thumb: #7972C3;
+  --scroll-thumb-hover: #5148B8;
+  --recent-scroll-track: #E3EDF6;
+  --recent-scroll-thumb: #4487C2;
+  --recent-scroll-hover: #286AA5;
+}
+
+:root[data-theme="dark"] {
+  --scroll-track: #202631;
+  --scroll-thumb: #655FA6;
+  --scroll-thumb-hover: #8E85F0;
+  --recent-scroll-track: #263747;
+  --recent-scroll-thumb: #65A9E8;
+  --recent-scroll-hover: #8BC3F5;
+}
+
+/* Chrome e Edge usam estas regras também nas listas internas do chat. */
+@media (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: var(--scroll-track);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border: 2px solid var(--scroll-track);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--scroll-thumb-hover);
+    }
+
+    /* A faixa horizontal de categorias usa o azul do painel de problemas. */
+    .home-category-tabs::-webkit-scrollbar {
+      height: 8px;
+    }
+    .home-category-tabs::-webkit-scrollbar-track {
+      background: var(--recent-scroll-track);
+      border-radius: 999px;
+    }
+    .home-category-tabs::-webkit-scrollbar-thumb {
+      background: var(--recent-scroll-thumb);
+      border: 1px solid var(--recent-scroll-track);
+      border-radius: 999px;
+    }
+    .home-category-tabs::-webkit-scrollbar-thumb:hover {
+      background: var(--recent-scroll-hover);
+    }
+    .home-category-tabs::-webkit-scrollbar-button {
+      display: none;
+    }
+  }
+
+  /* Firefox usa propriedades próprias para a mesma aparência. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+    .home-category-tabs {
+      scrollbar-color: var(--recent-scroll-thumb) var(--recent-scroll-track);
+    }
+  }
+}

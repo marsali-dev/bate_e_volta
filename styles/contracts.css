@@ -18,6 +18,41 @@
   font-size: 12px;
 }
 
+/* Atalho de contrato com ícone próprio, sem esconder o texto da ação. */
+.chat-contract-action .chat-contract-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.chat-contract-icon {
+  display: inline-flex;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  background: center / contain no-repeat url("../assets/contract-agreement-light.png");
+}
+
+/* No tema escuro, o preenchimento passa para a outra mão. */
+:root[data-theme="dark"] .chat-contract-icon {
+  background-image: url("../assets/contract-agreement-dark.png");
+}
+
+/* Mantém uma área de toque confortável em telas sensíveis ao toque. */
+@media (pointer: coarse) {
+  .chat-contract-action .chat-contract-button {
+    min-height: 44px;
+  }
+}
+
 /* A página de contrato compartilha as cores dos temas do site. */
 .contract-header-actions {
   margin-left: auto;
@@ -58,7 +93,7 @@
 
 .contract-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(250px, 310px);
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 27vw, 310px);
   align-items: start;
   gap: 20px;
 }
@@ -91,6 +126,93 @@
   gap: 12px;
 }
 
+/* Mantém as opções menos frequentes recolhidas até serem necessárias. */
+.contract-extras {
+  margin-top: 12px;
+}
+
+.contract-extras summary {
+  color: var(--blue);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.contract-extras[open] .contract-fields {
+  margin-top: 14px;
+}
+
+.contract-extra-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.contract-extra-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.contract-authority {
+  margin-top: 12px;
+}
+
+/* Bloco de assinaturas exibido como parte do documento. */
+.contract-signature-preview {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.contract-signature-preview h3 {
+  margin: 0 0 10px;
+  color: var(--navy);
+  font: 700 16px var(--head);
+}
+
+.contract-signature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 10px;
+}
+
+.contract-signature-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.contract-signature-card p {
+  margin: 3px 0 0;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.contract-signature-card canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+}
+
+.contract-signature-card small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.contract-generation-actions {
+  margin-top: 12px;
+}
+
 .contract-fields label,
 .contract-field {
   display: grid;
@@ -106,6 +228,7 @@
 }
 
 .contract-page input:not([type="radio"]):not([type="checkbox"]),
+.contract-page select,
 .contract-page textarea {
   width: 100%;
   min-width: 0;
@@ -117,8 +240,23 @@
   font: 400 14px/1.5 var(--body);
 }
 
-.contract-page input:not([type="radio"]):not([type="checkbox"]) {
+.contract-page input:not([type="radio"]):not([type="checkbox"]),
+.contract-page select {
   min-height: 43px;
+}
+
+/* Campos do contrato usam as mesmas superfícies e fontes nos dois temas. */
+.contract-page select:focus-visible,
+.contract-page textarea:focus-visible,
+.contract-page input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.contract-page input::placeholder,
+.contract-page textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 .contract-page input[type="checkbox"] {
@@ -144,22 +282,6 @@
   padding: clamp(16px, 2.5vw, 30px);
   font: 400 16px/1.8 var(--body);
   line-height: 1.8;
-}
-
-.signature-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  padding: 0;
-  margin: 16px 0;
-  border: 0;
-  color: var(--navy);
-  font-size: 14px;
-}
-
-.signature-options legend {
-  margin-bottom: 7px;
-  font-weight: 700;
 }
 
 .signature-canvas {
@@ -541,7 +663,11 @@
 
 .contract-summary {
   position: sticky;
-  top: 86px;
+  /* O resumo acompanha o editor sem ficar sob o cabeçalho fixo. */
+  top: 84px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 .contract-summary dl {
@@ -562,6 +688,25 @@
   color: var(--navy);
   font-weight: 700;
   text-align: right;
+}
+
+/* Orientações curtas junto ao documento e ao resumo financeiro. */
+.contract-page .contract-writing-tip,
+.contract-summary .contract-beta-note {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.contract-summary .contract-contact-note {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.contract-summary .contract-fee-explanation {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-top: 8px;
 }
 
 .contract-summary .btn {
@@ -643,13 +788,37 @@
   background: var(--surface);
 }
 
-@media (max-width: 800px) {
+/* Em telas intermediárias, preserva o resumo ao lado com campos compactos. */
+@media (min-width: 721px) and (max-width: 960px) {
   .contract-layout {
+    gap: 14px;
+  }
+
+  .contract-section,
+  .contract-summary {
+    padding: 16px;
+  }
+
+  .contract-fields {
     grid-template-columns: 1fr;
+  }
+
+  .contract-models {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* No celular, o resumo volta ao fluxo normal abaixo do contrato. */
+@media (max-width: 720px) {
+  .contract-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .contract-summary {
     position: static;
+    max-height: none;
+    overflow: visible;
+    scrollbar-gutter: auto;
   }
 }
 

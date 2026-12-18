@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Perfil empresarial | Bate e Volta</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+    <script src="../scripts/theme.js"></script>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <link rel="stylesheet" href="../styles/theme.css">
+    <link rel="stylesheet" href="../styles/scrollbars.css">
+    <link rel="stylesheet" href="../styles/header-navigation.css">
+    <link rel="stylesheet" href="../styles/profiles.css">
+    <script src="../scripts/proposals.js" defer></script>
+    <script src="../scripts/accounts/store.js" defer></script>
+    <script src="../scripts/reviews/store.js" defer></script>
+    <script src="../scripts/reviews/display.js" defer></script>
+    <script src="../scripts/profiles/demo.js" defer></script>
+    <script src="../scripts/app.js" defer></script>
+    <script src="../scripts/header-navigation.js" defer></script>
+    <script src="../scripts/profiles/core.js" defer></script>
+    <script src="../scripts/profiles/store.js" defer></script>
+    <script src="../scripts/profiles/links.js" defer></script>
+    <script src="../scripts/profiles/insights.js" defer></script>
+    <script src="../scripts/profiles/metrics.js" defer></script>
+    <script src="../scripts/chat-safety.js" defer></script>
+    <script src="../scripts/chat-audio.js" defer></script>
+    <script src="../scripts/profiles/recommendations.js" defer></script>
+    <script src="../scripts/profiles/opportunities-ui.js" defer></script>
+    <script src="../scripts/profiles/header.js" defer></script>
+    <script src="../scripts/profiles/page.js" defer></script>
+  </head>
+  <body data-page="profile">
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Bate e Volta, início">
+        <svg class="brand-symbol" viewBox="0 0 40 40"
+        aria-hidden="true">
+          <rect class="brand-tile" x="2" y="2" width="36" height="36" rx="10" />
+          <path class="brand-line" d="M8 13h19M21 7l6 6-6 6M32 27H13M19 21l-6 6 6 6" />
+        </svg>
+        <span class="brand-wordmark">
+          Bate
+          <em>
+            e
+          </em>
+          Volta
+        </span>
+      </a>
+      <button class="mobile-nav-toggle" aria-label="Abrir navegação" aria-expanded="false">
+        ☰
+      </button>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <details class="nav-menu">
+          <summary>
+            Para você
+            <span aria-hidden="true">
+              ⌄
+            </span>
+          </summary>
+          <div class="nav-menu-panel">
+            <a href="reclamacoes.html">
+              Fazer reclamação
+            </a>
+            <a
+            href="minhas-publicacoes.html">
+              Minhas publicações
+            </a>
+            <a href="conversas.html?perfil=publicador">Meus bate-papos</a>
+          </div>
+        </details>
+        <details class="nav-menu">
+          <summary>
+            Para sua empresa
+            <span aria-hidden="true">
+              ⌄
+            </span>
+          </summary>
+          <div class="nav-menu-panel">
+            <a href="buscar-solucoes.html">
+              Buscar problemas para resolver
+            </a>
+            <a
+            href="para-empresas.html">
+              Como oferecer soluções
+            </a>
+            <a href="conversas.html?perfil=proponente">Bate-papos de propostas</a>
+          </div>
+        </details>
+        <button class="mobile-login" type="button" data-login="login">
+          Entrar
+        </button>
+      </nav>
+      <!-- Atalho direto para as conversas da empresa. -->
+      <a class="header-chat-link" data-header-chat href="conversas.html?perfil=publicador" aria-label="Abrir bate-papo" title="Bate-papo">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H8l-4 2v-5a7.5 7.5 0 0 1 6-12.5h2.5a7.5 7.5 0 0 1 7.5 8Z" />
+          <path d="M8 9h8M8 13h5" />
+        </svg>
+      </a>
+
+      <form class="header-company-search" data-company-search action="buscar-solucoes.html" method="get" role="search">
+        <label class="sr-only" for="headerCompanyQuery">
+          Buscar desafios de outras empresas
+        </label>
+        <input
+        id="headerCompanyQuery" type="search" name="termo" placeholder="Desafios de empresas">
+        <button type="submit"
+        aria-label="Buscar desafios de outras empresas">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 5 5" />
+          </svg>
+        </button>
+      </form>
+      <div class="header-actions">
+        <!-- Alternância de tema; theme.js atualiza ícone, rótulo e preferência salva. -->
+        <button
+          class="theme-toggle"
+          type="button"
+          data-theme-toggle
+          aria-label="Ativar modo escuro"
+          aria-pressed="false"
+          title="Ativar modo escuro">
+          <svg
+            data-theme-icon="moon"
+            viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path d="M20.6 14.2A8.8 8.8 0 0 1 9.8 3.4 8.9 8.9 0 1 0 20.6 14.2Z" />
+          </svg>
+          <svg
+            data-theme-icon="sun"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            hidden>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42" />
+            <path d="m17.65 17.65 1.42 1.42M2 12h2m16 0h2" />
+            <path d="m4.93 19.07 1.42-1.42m11.3-11.3 1.42-1.42" />
+          </svg>
+        </button>
+        <button class="btn btn-quiet" type="button" data-login="login">
+          Entrar
+        </button>
+        <button
+        class="btn btn-primary" type="button" data-login="signup">
+          Criar conta
+        </button>
+      </div>
+    </header>
+    <main class="page-container profile-page">
+      <a class="profile-back" href="../index.html" data-profile-back>← Voltar ao início</a>
+      <section data-profile-content hidden>
+        <!-- Os padrões são locais em CSS e acompanham o tema selecionado. -->
+        <div class="profile-banner" data-profile-banner data-banner="ondas" aria-hidden="true"></div>
+        <div class="profile-identity">
+          <div class="profile-avatar" data-profile-logo></div>
+          <div class="profile-title">
+            <h1 data-profile-name></h1>
+            <small class="profile-example-label" data-profile-example hidden>Perfil fictício de demonstração</small>
+            <p data-profile-sector></p>
+          </div>
+          <div class="profile-actions">
+            <a class="btn btn-primary" data-profile-message hidden>Enviar mensagem</a>
+            <button class="btn btn-secondary" type="button" data-profile-edit hidden>Editar perfil</button>
+          </div>
+        </div>
+        <nav class="profile-tabs" aria-label="Seções do perfil">
+          <button type="button" data-profile-tab="geral" aria-selected="true">Visão geral</button>
+          <button type="button" data-profile-tab="sobre" aria-selected="false">Sobre a empresa</button>
+          <button type="button" data-profile-tab="servicos" aria-selected="false">Serviços realizados</button>
+          <button type="button" data-profile-tab="avaliacoes" aria-selected="false">Avaliações</button>
+        </nav>
+        <!-- Colunas independentes mantêm os indicadores e o conteúdo fáceis de localizar. -->
+        <div class="profile-dashboard" data-profile-dashboard>
+          <aside class="profile-indicators profile-dashboard-card" aria-labelledby="profileIndicatorsTitle">
+            <h2 id="profileIndicatorsTitle">Desempenho</h2>
+            <div class="profile-reputation" data-profile-reputation></div>
+            <div class="profile-metrics" data-profile-metrics></div>
+          </aside>
+          <section class="profile-panel" data-profile-panel aria-live="polite"></section>
+          <aside class="profile-sidebar" data-profile-sidebar aria-label="Informações da empresa"></aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- A personalização é opcional e não impede o uso das demais áreas. -->
+    <dialog class="profile-dialog" data-profile-dialog>
+      <form class="profile-form">
+        <h2>Editar perfil empresarial</h2>
+        <label>Banner
+          <select name="banner">
+            <option value="ondas">Ondas</option>
+            <option value="grade">Grade</option>
+            <option value="tracos">Traços</option>
+          </select>
+        </label>
+        <label>Descrição curta
+          <textarea name="description" maxlength="500" rows="3"></textarea>
+        </label>
+        <label>Setores <small>Separe por vírgulas</small><input name="sectors"></label>
+        <label>Especialidades <small>Separe por vírgulas</small><input name="specialties"></label>
+        <label>Serviços oferecidos <small>Separe por vírgulas</small><input name="services"></label>
+        <label>Palavras-chave <small>Separe por vírgulas</small><input name="keywords"></label>
+        <label>Região de interesse<input name="region" maxlength="80" placeholder="Ex.: Campinas, SP"></label>
+        <label>Prazo estimado de execução <small>Opcional, em dias</small>
+          <input name="estimatedDays" type="number" min="1" max="365" step="1" placeholder="Ex.: 10">
+        </label>
+        <label class="profile-check"><input name="opportunities" type="checkbox"> Receber oportunidades compatíveis</label>
+        <h3>Divulgação de serviços</h3>
+        <p>Escolha quais serviços concluídos deseja mostrar. Tempo e valor são opcionais em cada serviço.</p>
+        <div data-disclosures></div>
+        <p role="alert" data-profile-error></p>
+        <div class="profile-actions">
+          <button class="btn btn-secondary" type="button" data-cancel-profile>Cancelar</button>
+          <button class="btn btn-primary" type="submit">Salvar alterações</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

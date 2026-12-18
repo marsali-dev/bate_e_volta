@@ -249,9 +249,88 @@
   color: var(--navy);
 }
 
-.payment-stage-row {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr) auto;
+/* Cada etapa mostra o percentual e seu valor sobre o total do contrato. */
+[data-plan-editor] {
+  container-type: inline-size;
+}
+
+[data-plan-editor] .payment-stage-row {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1fr) auto;
   align-items: end;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.payment-percent-input {
+  position: relative;
+  display: block;
+}
+
+.payment-percent-input input {
+  padding-right: 25px !important;
+}
+
+.payment-percent-input span {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.payment-stage-amount {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.payment-stage-amount strong {
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-stage-totals {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-blue);
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.payment-stage-totals div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.payment-stage-totals dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-stage-totals.is-over-budget [data-stage-balance] {
+  color: #dc2626;
+}
+
+@container (max-width: 620px) {
+  [data-plan-editor] .payment-stage-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .payment-stage-row > label:first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .payment-plan-preview {
@@ -259,6 +338,11 @@
   border-radius: 12px;
   background: var(--surface-blue);
   color: var(--navy);
+}
+
+.payment-tariff-note {
+  color: var(--text);
+  font-size: 13px;
 }
 
 /* A atualização destaca o estado sem mover os elementos na tela. */

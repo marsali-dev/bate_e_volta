@@ -21,27 +21,89 @@
   margin: 8px 0;
 }
 
+.chat-safety-dialog-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.safety-warning-icon,
+.safety-error-face {
+  display: block;
+  flex: none;
+  color: #dc2626;
+}
+
+.safety-warning-icon {
+  width: 44px;
+  height: 44px;
+}
+
+.safety-warning-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .chat-safety-dialog-content p {
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.55;
 }
 
+/* Destaca a marca no aviso usando as cores de cada tema. */
+.chat-safety-brand {
+  color: var(--blue);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.chat-safety-brand span {
+  color: var(--sky);
+}
+
+.chat-safety-acknowledgment {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--navy);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chat-safety-acknowledgment input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 2px 0 0;
+  accent-color: var(--blue);
+}
+
+.chat-safety-dialog [data-safety-agree]:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
 .chat-safety-dialog-actions,
-.chat-safety-banner {
+.chat-safety-tools {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
-.chat-safety-banner {
-  padding: 12px 16px;
+.chat-safety-tools {
+  flex: none;
+  padding: 8px 16px;
   border-top: 1px solid var(--border);
-  background: var(--surface-blue);
+  background: var(--surface);
 }
 
-.chat-safety-banner p {
+.chat-safety-tools p {
   flex: 1 1 220px;
   margin: 0;
   color: var(--navy);
@@ -80,7 +142,6 @@
 }
 
 .safety-error-face {
-  display: block;
   width: 30px;
   height: 30px;
   flex: 0 0 30px;
@@ -99,7 +160,8 @@
 
 .chat-safety-feedback:empty,
 .chat-safety-dialog [data-safety-error]:empty,
-.chat-safety-banner [hidden] {
+.chat-safety-tools[hidden],
+.chat-safety-tools [hidden] {
   display: none !important;
 }
 

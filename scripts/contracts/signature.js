@@ -1,6 +1,6 @@
 "use strict";
 
-/* Captura a assinatura desenhada e lê PDFs anexados pela pessoa. */
+/* Captura a assinatura desenhada diretamente no site. */
 (function initializeSignatureTools() {
   function createPad(canvas, clearButton) {
     const context = canvas.getContext("2d");
@@ -83,20 +83,5 @@
     };
   }
 
-  /* Confere o cabeçalho do arquivo antes de armazenar o PDF. */
-  async function readSignedPdf(file) {
-    if (!file || file.size > 800 * 1024) {
-      throw new Error("Selecione um PDF assinado de até 800 KB.");
-    }
-    const header = await file.slice(0, 5).text();
-    if (header !== "%PDF-") throw new Error("O arquivo selecionado não é um PDF válido.");
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve({ name: file.name, dataUrl: reader.result });
-      reader.onerror = () => reject(new Error("Não foi possível ler o PDF."));
-      reader.readAsDataURL(new Blob([file], { type: "application/pdf" }));
-    });
-  }
-
-  window.ContractSignatures = { createPad, readSignedPdf };
+  window.ContractSignatures = { createPad };
 })();

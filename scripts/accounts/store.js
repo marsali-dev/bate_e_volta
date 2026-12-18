@@ -5,6 +5,14 @@
   const ACCOUNTS_KEY = "bate-volta-accounts-v1";
   const SESSION_KEY = "bate-volta-account-session-v1";
   const ITERATIONS = 150000;
+  // Identidade exclusiva da beta, sem senha ou cadastro em contas reais.
+  const DEMO_ACCOUNT = Object.freeze({
+    id: "beta-central-demo",
+    name: "Empresa de teste",
+    cnpj: "00000000000000",
+    logo: "",
+    demo: true,
+  });
 
   /* Normaliza os dados usados nas buscas e na apresentação. */
   function digits(value) {
@@ -59,6 +67,12 @@
     };
   }
 
+  /* Abre uma sessão demonstrativa sem criar uma conta permanente. */
+  function startDemo() {
+    startSession(DEMO_ACCOUNT.id);
+    return { ...DEMO_ACCOUNT };
+  }
+
   function startSession(id) {
     root.sessionStorage.setItem(SESSION_KEY, id);
   }
@@ -71,6 +85,7 @@
     if (!name || cnpj.length !== 14 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new Error("Informe o nome, o CNPJ com 14 números e um e-mail válido.");
     }
+    if (cnpj === DEMO_ACCOUNT.cnpj) throw new Error("Informe um CNPJ válido.");
     if (password.length < 8) throw new Error("Use uma senha com pelo menos 8 caracteres.");
     const accounts = readAccounts();
     if (accounts.some(item => item.email === email || item.cnpj === cnpj)) {
@@ -89,6 +104,8 @@
     accounts.push(account);
     root.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
     startSession(account.id);
+    // Cria o perfil imediatamente, sem exigir personalização no cadastro.
+    try { root.CompanyProfiles?.ensure(publicAccount(account)); } catch { /* Migra no próximo acesso. */ }
     return publicAccount(account);
   }
 
@@ -99,12 +116,14 @@
       throw new Error("E-mail ou senha incorretos.");
     }
     startSession(account.id);
+    try { root.CompanyProfiles?.ensure(publicAccount(account)); } catch { /* Migra no próximo acesso. */ }
     return publicAccount(account);
   }
 
   function current() {
     try {
       const id = root.sessionStorage.getItem(SESSION_KEY);
+      if (id === DEMO_ACCOUNT.id) return { ...DEMO_ACCOUNT };
       return publicAccount(readAccounts().find(item => item.id === id));
     } catch {
       return null;
@@ -115,5 +134,5 @@
     root.sessionStorage.removeItem(SESSION_KEY);
   }
 
-  root.BateVoltaAccount = { register, login, current, logout, formatCnpj };
+  root.BateVoltaAccount = { register, login, current, logout, formatCnpj, startDemo };
 })(globalThis);

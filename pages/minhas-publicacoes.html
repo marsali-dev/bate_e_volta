@@ -22,18 +22,26 @@
     <link rel="stylesheet" href="../styles/contracts.css">
     <!-- Tokens de cor compartilhados entre os temas claro e escuro. -->
     <link rel="stylesheet" href="../styles/theme.css">
+    <!-- Aparência das barras de rolagem. -->
+    <link rel="stylesheet" href="../styles/scrollbars.css">
     <!-- Estilo leve de confirmação visual para cliques. -->
     <link rel="stylesheet" href="../styles/interaction-feedback.css">
     <link rel="stylesheet" href="../styles/proposals.css">
+    <link rel="stylesheet" href="../styles/case-expansion.css">
     <script src="../scripts/proposals.js" defer></script>
     <link rel="stylesheet" href="../styles/publication-deletion.css">
     <script src="../scripts/publication-deletion.js" defer></script>
     <!-- Dados locais da conta usados pelo site. -->
     <script src="../scripts/accounts/store.js" defer></script>
+    <script src="../scripts/case-expansion.js" defer></script>
+    <script src="../scripts/reviews/store.js" defer></script>
+    <script src="../scripts/reviews/display.js" defer></script>
+    <script src="../scripts/profiles/demo.js" defer></script>
     <script src="../scripts/app.js" defer>
     </script>
     <script src="../scripts/motion.js" defer></script>
     <script src="../scripts/payments/config.js" defer></script>
+    <script src="../scripts/payments/store.js" defer></script>
     <script src="../scripts/contracts/store.js" defer></script>
     <link rel="stylesheet" href="../styles/chat-safety.css">
     <script src="../scripts/chat-safety.js" defer></script>
@@ -41,10 +49,22 @@
     <script src="../scripts/chat-safety-feedback.js" defer></script>
     <script src="../scripts/chat-safety-ui.js" defer></script>
     <script src="../scripts/chat.js" defer></script>
+    <script src="../scripts/chat-layout.js" defer></script>
     <!-- Comportamento do pulso e do som curto dos botões. -->
     <script src="../scripts/interaction-feedback.js" defer></script>
     <link rel="stylesheet" href="../styles/header-navigation.css">
     <script src="../scripts/header-navigation.js" defer></script>
+    <link rel="stylesheet" href="../styles/service-reviews.css">
+    <script src="../scripts/reviews/ui.js" defer></script>
+    <link rel="stylesheet" href="../styles/profiles.css">
+    <script src="../scripts/profiles/core.js" defer></script>
+    <script src="../scripts/profiles/store.js" defer></script>
+    <script src="../scripts/profiles/links.js" defer></script>
+    <script src="../scripts/profiles/header.js" defer></script>
+    <script src="../scripts/profiles/insights.js" defer></script>
+    <script src="../scripts/profiles/recommendations.js" defer></script>
+    <script src="../scripts/profiles/compare.js" defer></script>
+    <script src="../scripts/profiles/opportunities-ui.js" defer></script>
   </head>
   <body data-page="mine">
     <header class="site-header">
@@ -227,14 +247,27 @@
             <h2>Bate-papo de resolução</h2>
             <p>Converse sobre prazos, dúvidas e próximos passos da solução.</p>
           </div>
+          <label class="chat-profile-picker" for="mineChatProfile">
+            Perfil de teste
+            <select id="mineChatProfile" data-chat-profile>
+              <option value="publicador">Empresa que publicou o problema</option>
+              <option value="proponente">Empresa que ofereceu o serviço</option>
+            </select>
+          </label>
         </div>
-        <section class="chat-workspace" aria-label="Caixa de bate-papo">
+        <div class="chat-layout-controls" role="group" aria-label="Visualização do bate-papo">
+          <button type="button" data-chat-layout-option="split" aria-pressed="true"
+          aria-controls="chatWorkspace">Lista e conversa</button>
+          <button type="button" data-chat-layout-option="focus" aria-pressed="false"
+          aria-controls="chatWorkspace">Conversa ampliada</button>
+        </div>
+        <section class="chat-workspace" id="chatWorkspace" data-chat-layout="split" aria-label="Caixa de bate-papo">
           <aside class="chat-sidebar">
             <div class="chat-sidebar-heading">
               <h2>Bate-papos</h2>
               <p>Propostas e mensagens recentes</p>
             </div>
-            <div class="chat-list" data-chat-list></div>
+            <div class="chat-list" data-chat-list tabindex="0" role="region" aria-label="Lista de bate-papos"></div>
           </aside>
           <section class="chat-thread" aria-label="Mensagens do bate-papo">
             <div class="chat-empty-state" data-chat-empty>
@@ -255,12 +288,15 @@
                 </div>
                 <span class="chat-side-label" data-chat-role-label></span>
               </header>
+              <div class="chat-messages" data-chat-messages role="log" tabindex="0" aria-label="Histórico de mensagens"
+              aria-live="polite" aria-relevant="additions"></div>
               <div class="chat-contract-action">
-                <a class="btn btn-primary" data-contract-link>Fechar negócio e formar contrato</a>
+                <a class="btn btn-primary chat-contract-button" data-contract-link>
+                  <span class="chat-contract-icon" aria-hidden="true"></span>
+                  <span data-contract-label>Formar contrato e fechar negócio</span>
+                </a>
                 <small data-contract-status></small>
               </div>
-              <div class="chat-messages" data-chat-messages role="log"
-              aria-live="polite" aria-relevant="additions"></div>
               <form class="chat-compose" data-chat-form>
                 <label class="sr" for="mineChatMessage">Escreva uma mensagem</label>
                 <textarea id="mineChatMessage" name="message" maxlength="1200"
