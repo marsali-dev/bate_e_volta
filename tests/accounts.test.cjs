@@ -32,6 +32,16 @@ test("formata o CNPJ sem perder números", () => {
   assert.equal(api.formatCnpj("12345678000190"), "12.345.678/0001-90");
 });
 
+test("abre e encerra a sessão beta sem cadastrar uma conta", () => {
+  const { api, storage } = createStore();
+  const demo = api.startDemo();
+  assert.equal(demo.demo, true);
+  assert.equal(api.current().name, "Empresa de teste");
+  assert.equal(storage.getItem("bate-volta-accounts-v1"), null);
+  api.logout();
+  assert.equal(api.current(), null);
+});
+
 test("cadastra, encerra e recupera a conta sem salvar a senha em texto", async () => {
   const { api, storage } = createStore();
   const details = {

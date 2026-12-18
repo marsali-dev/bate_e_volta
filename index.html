@@ -19,14 +19,21 @@
     <link rel="stylesheet" href="styles/chat.css">
     <!-- Tokens de cor compartilhados entre os temas claro e escuro. -->
     <link rel="stylesheet" href="styles/theme.css">
+    <!-- Aparência das barras de rolagem. -->
+    <link rel="stylesheet" href="styles/scrollbars.css">
     <!-- Estilo leve de confirmação visual para cliques. -->
     <link rel="stylesheet" href="styles/interaction-feedback.css">
     <!-- Fundo da busca e sequência visual da página inicial. -->
     <link rel="stylesheet" href="styles/home-experience.css">
     <link rel="stylesheet" href="styles/proposals.css">
+    <link rel="stylesheet" href="styles/case-expansion.css">
     <script src="scripts/proposals.js" defer></script>
     <!-- Dados locais da conta usados pelo site. -->
     <script src="scripts/accounts/store.js" defer></script>
+    <script src="scripts/case-expansion.js" defer></script>
+    <script src="scripts/reviews/store.js" defer></script>
+    <script src="scripts/reviews/display.js" defer></script>
+    <script src="scripts/profiles/demo.js" defer></script>
     <script src="scripts/app.js" defer>
     </script>
     <script src="scripts/motion.js" defer></script>
@@ -42,6 +49,17 @@
     <script src="scripts/home-search-examples.js?v=4" defer></script>
     <link rel="stylesheet" href="styles/header-navigation.css">
     <script src="scripts/header-navigation.js" defer></script>
+    <link rel="stylesheet" href="styles/service-reviews.css">
+    <script src="scripts/reviews/ui.js" defer></script>
+    <link rel="stylesheet" href="styles/profiles.css">
+    <script src="scripts/profiles/core.js" defer></script>
+    <script src="scripts/profiles/store.js" defer></script>
+    <script src="scripts/profiles/links.js" defer></script>
+    <script src="scripts/profiles/header.js" defer></script>
+    <script src="scripts/profiles/insights.js" defer></script>
+    <script src="scripts/profiles/recommendations.js" defer></script>
+    <script src="scripts/profiles/compare.js" defer></script>
+    <script src="scripts/profiles/opportunities-ui.js" defer></script>
   </head>
   <body data-page="home">
     <header class="site-header">
@@ -406,9 +424,22 @@
           <button class="home-category-tab" type="button" data-home-category="Administração" aria-pressed="false">
             Administração
           </button>
+          <button class="home-category-tab" type="button" data-home-category="Marketing e vendas" aria-pressed="false">
+            Marketing e vendas
+          </button>
         </nav>
         <div class="case-list" data-home-cases>
         </div>
+      </section>
+      <section class="home-reviews" aria-labelledby="homeReviewsTitle">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">REPUTAÇÃO ENTRE EMPRESAS</span>
+            <h2 id="homeReviewsTitle">Avaliações recentes</h2>
+          </div>
+          <a href="pages/rankings.html">Ver rankings</a>
+        </div>
+        <div class="home-review-grid" data-home-reviews></div>
       </section>
     </main>
     <footer class="site-footer">

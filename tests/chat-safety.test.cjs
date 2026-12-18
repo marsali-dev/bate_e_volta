@@ -50,9 +50,22 @@ test("aplica advertências e suspensões em sequência", () => {
   assert.equal(safety.activeBan(entry, Number.MAX_SAFE_INTEGER), true);
 });
 
-test("libera contatos apenas com as duas assinaturas", () => {
+test("identifica contratos com as duas assinaturas", () => {
   assert.equal(safety.isSigned({ status: "pending", signatures: { publicador: {} } }), false);
   assert.equal(safety.isSigned({
     status: "closed", signatures: { publicador: {}, proponente: {} },
   }), true);
+});
+
+test("contatos exigem contrato assinado e pagamento integral confirmado", () => {
+  const contract = { status: "closed", signatures: { publicador: {}, proponente: {} } };
+  const payment = { state: { items: [{ amount: 100, paid: 100, refunded: 0 }] } };
+  assert.equal(safety.canShareContacts(contract, null), false);
+  assert.equal(safety.canShareContacts({ ...contract, status: "pending" }, payment), false);
+  assert.equal(safety.canShareContacts(contract, payment), true);
+  payment.state.items[0].refunded = 1;
+  assert.equal(safety.canShareContacts(contract, payment), false);
+  payment.state.items[0].refunded = 0;
+  payment.state.dispute = {};
+  assert.equal(safety.canShareContacts(contract, payment), false);
 });

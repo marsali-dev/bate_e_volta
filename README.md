@@ -10,8 +10,8 @@ testa o site.
 
 Use esse endereço para testar mensagens e notificações entre abas. Abrir
 arquivos HTML diretamente pode separar o armazenamento de cada página.
-Para conferir o áudio, clique em **Testar som** no bate-papo. O navegador
-precisa de uma interação para liberar a reprodução.
+As notificações tocam automaticamente quando o navegador permite áudio após
+uma interação com a página.
 
 Protótipo B2B para apresentar a contratação de serviços entre empresas.
 Contratos, assinaturas, pagamentos, repasses e documentos são demonstrativos.
